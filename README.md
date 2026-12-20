@@ -1,77 +1,93 @@
 # WorkTrack
 
 Information system for employee attendance and working time tracking based on geolocation.
+Capstone Project 2026, 6B06102 Software Engineering, Astana IT University. Individual project.
 
 ## Description
 
-WorkTrack is a client-server system consisting of a Flutter mobile app for employees,
-a React web panel for administrators, a Spring Boot REST backend and a PostgreSQL database.
-Employees register check-in / check-out; the server verifies the device location against
-a workplace geofence and calculates working time, lateness and overtime.
+WorkTrack is a client-server system: a Flutter mobile app for employees, a React web panel for administrators,
+a Spring Boot REST backend and a PostgreSQL database. Employees check in and check out in the app; the server
+checks the device location against the workplace geofence and calculates working time, lateness and overtime.
 
-## Problem statement
+## Problem
 
-Manual or two-tap attendance tracking cannot reliably confirm that an employee was present
-at the workplace between check-in and check-out, and GPS errors are often treated as violations.
-WorkTrack addresses this with server-side geofence validation, handling of GPS inaccuracy,
-and (as an extension) periodic presence verification.
+Mobile attendance apps with geofencing usually check only the moment of check-in and check-out.
+GPS position is uncertain (accuracy, indoor drift), so honest employees can be rejected, and the time between
+the two marks is not checked at all: an employee can check in, leave for a few hours and check out on return.
+Continuous tracking would close this gap, but employees do not accept it.
+
+WorkTrack handles this with server-side geofence validation, a "needs review" status for marks with poor
+GPS accuracy instead of automatic rejection, and (as an evaluated extension) short randomised presence checks
+during the shift.
 
 ## Target users
 
-- **Employee**: registers working time, views schedule and attendance history, submits requests.
-- **Administrator / Employer**: manages employees, workplaces, schedules, requests and reports.
+- **Employee**: Android app for check-in/out, schedule, history, requests and presence checks.
+- **Administrator / employer**: web panel for employees, workplaces, schedules, attendance review and reports.
+
+Target context: small and medium organisations with fixed workplaces (restaurants, clubs, offices).
+Five interviews with employers and employees are in [docs/02-relevance-evidence.md](docs/02-relevance-evidence.md).
 
 ## Expected outcomes
 
-A working prototype in which an employee registers working time via the mobile app,
-the server validates geolocation and applies organization rules, and the employer
-analyses attendance through the web panel.
+- Working prototype: Android app, web panel, backend and PostgreSQL database.
+- Requirements, architecture and diagrams, verification plan with test results.
+- Evaluation of presence checks against a check-in/check-out-only baseline.
 
-## Team and supervisor
+## Team
 
-| Role | Name | Responsibility |
-|---|---|---|
-| Student | Mansur Tasbolat | Analysis, design, backend, mobile app, web panel, testing (individual project) |
-| Supervisor | Konstantin Latuta | Review of key deliverables and decisions |
+| Role | Name |
+|---|---|
+| Student | Mansur Tasbolat |
+| Supervisor | Konstantin Latuta |
 
 ## Scope and status
 
-**MVP:** authentication, users and workplaces, schedules, check-in/out, geofence validation,
-working time calculation, admin web panel, basic statistics.
-**Optional:** periodic presence verification, remote work mode, QR code, Face ID, task module,
-CSV/PDF export.
-
-**Current status:** pre-defense 1 stage (analysis, design and planning). No runnable code yet.
+- **MVP:** authentication and roles, workplaces with geofence, schedules, check-in/out with server-side
+  validation, review of uncertain marks, working time calculation, attendance list, day/week/month reports.
+- **Should:** presence checks between check-in and check-out, absence requests, session correction by the
+  administrator, CSV export.
+- **Out of scope for now:** face recognition and photo at check-in, remote work mode, task module,
+  payroll and fines, continuous tracking, iOS testing.
+- **Status:** analysis and design stage. Proposal, interviews, literature review, comparisons,
+  requirements, architecture, HTML prototype and verification plan are in `docs/`.
+  No runnable code yet. Supervisor comments and open items: [docs/11-supervisor-feedback.md](docs/11-supervisor-feedback.md).
 
 ## Technologies
 
-Flutter (Dart), React + TypeScript, Java Spring Boot (Spring Data JPA, Spring Security),
-PostgreSQL, REST API.
+Backend: Java, Spring Boot, Spring Security, Spring Data JPA. Database: PostgreSQL.
+Mobile: Flutter (Dart), tested on Android. Web: React, TypeScript. API: REST (OpenAPI), push via FCM.
+Why these were chosen: [docs/05-technology-comparison.md](docs/05-technology-comparison.md).
 
 ## Repository structure
 
 | Path | Content |
 |---|---|
-| `src/backend` | Spring Boot application |
-| `src/mobile` | Flutter application |
-| `src/web` | React admin panel |
-| `docs/` | Proposal, literature review, comparisons, requirements, architecture decisions |
-| `diagrams/` | Editable diagram sources and exports |
-| `tests/` | Automated tests and test materials |
-| `config/` | Configuration examples (placeholders only) |
+| `docs/` | Proposal, evidence, literature review, comparisons, requirements, architecture, plans |
+| `docs/evaluation/` | Interview guide and anonymised interview answers |
+| `docs/prototype/` | Clickable HTML prototype (`mobile.html`, `web.html`) and screenshots |
+| `diagrams/` | PlantUML sources and exported diagrams |
+| `tests/` | Test data, experiments, load and e2e tests (empty for now) |
+| `config/` | Configuration example with placeholder values (`.env.example`) |
+| `src/` | Backend, mobile app and web panel (will be added with the code) |
+
+No passwords, API keys or personal data are stored in the repository. Use `config/.env.example`.
 
 ## Links
 
-- YouTrack: [https://work-truck.youtrack.cloud/agiles/204-1/current](https://work-truck.youtrack.cloud/agiles/204-1/current)
+- YouTrack: [https://work-truck.youtrack.cloud/projects/WT/agiles/204-1/current](https://work-truck.youtrack.cloud/projects/WT/agiles/204-1/current)
 - Documentation: [docs/](docs/)
-- Prototype: [docs/08-prototype.md](docs/08-prototype.md) (clickable HTML files: `docs/prototype/mobile.html`, `docs/prototype/web.html`)
+- Prototype: [docs/08-prototype.md](docs/08-prototype.md)
+- Project plan and risks: [docs/10-project-plan.md](docs/10-project-plan.md)
 
 ## Setup, run and test
 
-To be added when runnable code is available.
+Will be added together with the first runnable code.
 
 ## Workflow
 
-Each task has a YouTrack ID (WT-N). Branch: `WT-N-short-name`.
-Commit: `WT-N: description`. Changes go to `main` through Pull Requests.
-Pre-defense versions are marked with tags: `pre-defense-1`, `pre-defense-2`, `final-pre-defense`.
+- Each work item is a YouTrack task `WT-N`. Branch `WT-N-short-name`, commit `WT-N: description`,
+  pull request into `main` (example: branch `WT-3-literature-review`, commit `WT-3: Add literature review`).
+  The first commits used the old prefix `DIP`.
+- `main` is the reviewed baseline. The supervisor reviews selected pull requests.
+- Every submitted stage gets a git tag (`prob-period-1`, `pa1`, then the next pre-defenses). Tags are not moved.
