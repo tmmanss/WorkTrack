@@ -37,5 +37,3 @@ npm-debug.log*
 *.iml
 .DS_Store
 Thumbs.db
-# Build tool wrappers that must stay in the repository
-!src/mobile/android/gradle/wrapper/gradle-wrapper.jar
