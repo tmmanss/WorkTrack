@@ -146,8 +146,128 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-3 | Data storage | PostgreSQL | MySQL, MongoDB | NFR-08, FR-28, FR-16 |
 | ADR-4 | Interaction | REST + JSON, OpenAPI, JWT | GraphQL, WebSocket/gRPC | NFR-02, NFR-12, FR-17 |
 | ADR-5 | Web panel | React + TypeScript | Angular, Vue | FR-27, FR-28, NFR-11 |
+| ADR-6 | Backend build and runtime | Maven, Java 21 LTS | Gradle (Groovy / Kotlin DSL), Java 25 | NFR-13 |
+| ADR-7 | Database migrations | Flyway | Liquibase, Hibernate `ddl-auto` | NFR-08, NFR-13 |
+| ADR-8 | Backend structure and tests | Package by feature, Testcontainers, code-first OpenAPI | Package by layer, H2, contract-first | NFR-08, NFR-09, NFR-12 |
+| ADR-9 | Authentication tokens | Access JWT 15 min, rotating refresh token 14 days | Long-lived JWT only, server sessions | FR-01, FR-04, NFR-01, NFR-02 |
+| ADR-10 | Web panel tooling | Vite, Ant Design, TanStack Query, React Router, Leaflet + OSM | CRA/Next.js, MUI, plain `fetch` state, Google Maps | FR-06, FR-27, NFR-11 |
+| ADR-11 | Mobile app libraries | Riverpod, dio, flutter_secure_storage, geolocator, go_router | Provider, BLoC, `http` | FR-12 to FR-19, NFR-05, NFR-10 |
 
 ## 8. Risks of the chosen stack
 
 Three different stacks for one developer (R6). Mitigation: backend and mobile app first, minimal web panel,
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
+---
+
+## 9. Implementation-level decisions (ADR-6 to ADR-11)
+
+These decisions fix tooling and libraries so that the implementation stays consistent between work
+sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
+Exact library versions are pinned in the build files when each project is created.
+
+### ADR-6: Backend build tool and Java version
+
+**Status:** Accepted, 2026-12-25.
+**Context.** One developer with limited Java experience; the backend must be reproducible from the README (NFR-13).
+
+| Criterion | Maven | Gradle (Groovy / Kotlin DSL) |
+|---|---|---|
+| Simplicity for a Java beginner | + declarative `pom.xml`, one standard layout | ~ build scripts are code, more ways to do one thing |
+| Documentation and Spring guides | + used in most Spring guides and Initializr default examples | + also supported by Initializr |
+| Build speed | ~ | + incremental builds, build cache |
+
+**Decision:** Maven (with the Maven Wrapper `mvnw`), Java 21 LTS, the current stable Spring Boot release from
+Spring Initializr at project creation, pinned in `pom.xml`.
+**Rationale:** the project is small, so Gradle's speed advantage matters less than a predictable, declarative build.
+Java 21 is an LTS release with broad support in libraries, IDEs and tutorials; Java 25 (newer LTS) was considered,
+but its newer features are not needed and fewer learning materials target it.
+**Trade-offs:** slower builds than Gradle; upgrading Java later is a separate decision.
+
+### ADR-7: Database migrations
+
+**Status:** Accepted, 2026-12-25.
+**Context.** The schema must be versioned and reproducible (NFR-08, NFR-13); ER diagram and schema are a Pre-Defense 2 deliverable.
+
+| Criterion | Flyway | Liquibase | Hibernate `ddl-auto=update` |
+|---|---|---|---|
+| Plain SQL migrations (full PostgreSQL features: constraints, `timestamptz`) | + | ~ XML/YAML changelogs, SQL possible | − schema generated from entities |
+| Simplicity | + versioned files `V1__...sql` | ~ more concepts | + but uncontrolled |
+| Reproducible, reviewable schema history | + | + | − |
+
+**Decision:** Flyway with plain SQL migrations in `src/main/resources/db/migration`; Hibernate runs with `ddl-auto=validate`.
+**Trade-offs:** no automatic rollback scripts; mistakes are fixed with a new migration, applied migrations are never edited.
+
+### ADR-8: Backend code structure, test database and API documentation
+
+**Status:** Accepted, 2026-12-25.
+**Context.** Modules from [07-architecture.md](07-architecture.md); unit and integration tests for critical logic (NFR-09, NFR-12); one API contract for both clients.
+
+| Option | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Package structure | By feature (`auth`, `organization`, `workplace`, `schedule`, `attendance`, `timecalc`, `report`), layers inside each | By layer (`controller`, `service`, `repository`) | Matches the components in docs/07; a feature can be read and tested in one place |
+| Integration test database | PostgreSQL in Testcontainers | H2 in memory | H2 differs from PostgreSQL (e.g. `timestamptz`, constraints); tests must use the real engine |
+| OpenAPI | Code-first with springdoc-openapi | Contract-first (spec written by hand, code generated) | Less work for one developer; the generated spec is exported and used to generate web types (ADR-10) |
+
+**Trade-offs:** Testcontainers needs Docker on the development machine; code-first means the spec follows the code, so API changes are reviewed in PRs.
+
+### ADR-9: Authentication tokens
+
+**Status:** Accepted, 2026-12-25. To be reviewed by the threat model (Pre-Defense 2).
+**Context.** Login returns a token (FR-01); a deactivated employee must lose access (FR-04); role checks on the server (NFR-02).
+
+| Criterion | Short access JWT + rotating refresh token | Long-lived access JWT only | Server-side sessions |
+|---|---|---|---|
+| Deactivation takes effect quickly (FR-04) | + within the access token lifetime; refresh is checked against the database | − token valid until expiry | + |
+| Fits stateless REST and mobile clients (ADR-4) | + | + | ~ cookies and session store |
+| Implementation effort | ~ refresh endpoint and token table | + | ~ |
+
+**Decision:**
+- Access token: JWT, lifetime 15 minutes, sent in the `Authorization: Bearer` header; contains user ID, organization ID and role.
+- Refresh token: random opaque value, lifetime 14 days, stored in the database only as a hash, rotated on every use
+  (the old one is revoked); refresh is refused for deactivated users; logout revokes it.
+- Storage: mobile app in `flutter_secure_storage`; web panel keeps the access token in memory and receives the
+  refresh token in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie limited to the refresh endpoint path.
+- Lifetimes are configuration values, not constants.
+
+**Rationale:** 15 minutes limits the damage of a stolen access token and the delay of deactivation; 14 days lets an
+employee use the app for two weeks of shifts without logging in again.
+**Trade-offs:** an extra table and endpoint; the cookie needs CORS with credentials for the web panel.
+
+### ADR-10: Web panel tooling and libraries
+
+**Status:** Accepted, 2026-12-25.
+**Context.** Minimal admin panel (R6): tables with filters, forms, a map to choose workplace coordinates (FR-06, FR-27, FR-28); Chrome and Edge (NFR-11); no secrets in the bundle (NFR-04).
+
+| Need | Decision | Alternatives considered | Reason |
+|---|---|---|---|
+| Build tool | Vite (React + TypeScript template) | Create React App (no longer maintained), Next.js | Single-page admin panel, no server rendering needed |
+| UI components | Ant Design | MUI | Ready admin-oriented table, form, date and filter components |
+| Server state | TanStack Query | Plain `fetch` + `useState`, Redux Toolkit | Caching, loading and error states, refetch without custom code |
+| Routing | React Router | TanStack Router | Most common, enough for a small panel |
+| Map | Leaflet (react-leaflet) with OpenStreetMap tiles | Google Maps, Mapbox | No API key needed; attribution is shown as required by OSM |
+| API types | Generated from the backend OpenAPI spec (openapi-typescript) | Hand-written types | Types stay in sync with ADR-8 |
+| Tests | Vitest + React Testing Library; Playwright for e2e later | Jest, Cypress | Native to Vite; Playwright runs Chrome and Edge |
+
+**Trade-offs:** Ant Design gives a fixed visual style; customisation is kept minimal.
+
+### ADR-11: Mobile app libraries and state management
+
+**Status:** Accepted, 2026-12-25.
+**Context.** Check-in/out with location and accuracy (FR-12 to FR-15), clear GPS and network errors (FR-19),
+at most 3 taps (NFR-10), no continuous tracking (NFR-05).
+
+| Criterion | Riverpod | Provider | BLoC |
+|---|---|---|---|
+| Testability (override dependencies in tests) | + provider overrides | ~ | + |
+| Boilerplate | + small | + smallest | − events and states for every feature |
+| Async state (loading, error, data) | + `AsyncValue` built in | ~ manual | + |
+| Learning effort (student knows Flutter) | ~ new concepts | + | ~ |
+
+**Decision:** Riverpod (without code generation at the start), dio as HTTP client (interceptor for tokens and refresh),
+flutter_secure_storage for tokens, geolocator for location and accuracy, go_router for navigation.
+Minimum Android SDK: the Flutter default at project creation unless a library requires more.
+**No persistent offline queue in the MVP:** registration time is server time (FR-16), so a mark sent hours later
+would be wrong. FR-19 is met by keeping the pending action on screen with a clear error and a retry button that
+reuses the same request ID (FR-17).
+**Trade-offs:** Riverpod has more concepts than Provider; Provider stays a fallback if Riverpod slows down development.
+Background execution and push for presence checks are decided after the Android background location spike.
