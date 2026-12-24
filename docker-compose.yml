@@ -1,0 +1,21 @@
+# Local PostgreSQL for development. Values come from the root .env (copy of config/.env.example).
+services:
+  postgres:
+    image: postgres:17
+    container_name: worktrack-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-worktrack}
+      POSTGRES_USER: ${DB_USER:-worktrack_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - worktrack-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  worktrack-pgdata:

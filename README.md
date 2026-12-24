@@ -51,7 +51,7 @@ Five interviews with employers and employees are in [docs/02-relevance-evidence.
   payroll and fines, continuous tracking, iOS testing.
 - **Status:** analysis and design stage. Proposal, interviews, literature review, comparisons,
   requirements, architecture, HTML prototype and verification plan are in `docs/`.
-  No runnable code yet. Supervisor comments and open items: [docs/11-supervisor-feedback.md](docs/11-supervisor-feedback.md).
+  Implementation started: backend and mobile app skeletons (WT-13). Supervisor comments and open items: [docs/11-supervisor-feedback.md](docs/11-supervisor-feedback.md).
 
 ## Technologies
 
@@ -69,7 +69,11 @@ Why these were chosen: [docs/05-technology-comparison.md](docs/05-technology-com
 | `diagrams/` | PlantUML sources and exported diagrams |
 | `tests/` | Test data, experiments, load and e2e tests (empty for now) |
 | `config/` | Configuration example with placeholder values (`.env.example`) |
-| `src/` | Backend, mobile app and web panel (will be added with the code) |
+| `src/backend/` | Spring Boot backend (Maven, Java 21) |
+| `src/mobile/` | Flutter employee app (Android) |
+| `src/web-admin/` | React administrator panel (will be added with the code) |
+| `docker-compose.yml` | Local PostgreSQL (optional, see below) |
+| `.github/workflows/` | CI: backend and mobile tests on every pull request |
 
 No passwords, API keys or personal data are stored in the repository. Use `config/.env.example`.
 
@@ -82,7 +86,59 @@ No passwords, API keys or personal data are stored in the repository. Use `confi
 
 ## Setup, run and test
 
-Will be added together with the first runnable code.
+### Requirements
+
+- JDK 21 (`JAVA_HOME` must point to it); Maven is not needed, the wrapper `mvnw` downloads it.
+- PostgreSQL 17: either installed locally, or started with Docker (`docker compose`).
+- Flutter (stable channel, tested with 3.41.5) and Android SDK; an Android device or emulator.
+- Docker is optional locally. Backend integration tests use Testcontainers and are **skipped without Docker**;
+  they always run in CI.
+
+### 1. Configuration
+
+Copy `config/.env.example` to `.env` in the repository root and set real values (at least `DB_PASSWORD`).
+`.env` is ignored by git. The backend reads it automatically; real environment variables take precedence.
+
+### 2. Database
+
+Option A, local PostgreSQL. Create the user and database once (as the `postgres` superuser), using the
+values from `.env`:
+
+```sql
+CREATE USER worktrack_user WITH PASSWORD 'your_password';
+CREATE DATABASE worktrack OWNER worktrack_user;
+```
+
+Option B, Docker: `docker compose up -d`. If a local PostgreSQL already uses port 5432, set `DB_PORT=5433`
+and `DB_URL=jdbc:postgresql://localhost:5433/worktrack` in `.env`.
+
+The schema is created by Flyway migrations when the backend starts.
+
+### 3. Backend
+
+```bash
+cd src/backend
+./mvnw spring-boot:run      # Windows: mvnw.cmd spring-boot:run
+```
+
+Check: `http://localhost:8080/actuator/health` returns `{"status":"UP"}`.
+
+### 4. Mobile app
+
+```bash
+cd src/mobile
+flutter pub get
+flutter run                 # with a connected Android device or a running emulator
+```
+
+### 5. Tests
+
+```bash
+cd src/backend && ./mvnw test
+cd src/mobile && flutter analyze && flutter test
+```
+
+CI (`.github/workflows/ci.yml`) runs the same checks on every pull request and on `main`.
 
 ## Workflow
 
