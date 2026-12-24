@@ -18,6 +18,7 @@ Diagrams (editable sources in `diagrams/`, exports in `diagrams/exports/`):
 | System Context | [01-system-context.puml](/diagrams/01-system-context.puml) | ![](/diagrams/exports/01-system-context.png) |
 | Use Cases | [02-use-cases.puml](/diagrams/02-use-cases.puml) | ![](/diagrams/exports/02-use-cases.png) |
 | Components (draft) | [03-components.puml](/diagrams/03-components.puml) | ![](/diagrams/exports/03-components.png) |
+| ER diagram (schema v1) | [04-er-diagram.puml](/diagrams/04-er-diagram.puml) | ![](/diagrams/exports/04-er-diagram.png) |
 
 ## 2. Key architectural principles
 
@@ -35,12 +36,26 @@ Diagrams (editable sources in `diagrams/`, exports in `diagrams/exports/`):
 6. **Presence checks are server-initiated.** The scheduler decides when a check is needed and sends a push
    message; the app answers through the same REST API (ADR-4). Mobile OS background limits are a known risk (R7).
 
-## 3. Data (preliminary)
+## 3. Data
 
-Main entities: Organization, User, Workplace, WorkSchedule, WorkSession, AttendanceRecord (check-in/out mark),
-PresenceCheck, AbsenceRequest. Optional: RemoteSession, Task, Notification, ViolationRecord.
+Schema v1 covers the core scenario (login, check-in/out, worked time). The source of truth is the Flyway
+migration [V1__core_schema.sql](/src/backend/src/main/resources/db/migration/V1__core_schema.sql);
+the design choices are in ADR-12 ([05-technology-comparison.md](05-technology-comparison.md)).
+
+| Table | Purpose | Main rules enforced by the database |
+|---|---|---|
+| `organization` | Organization, time zone, attendance settings (FR-03, FR-25) | Accuracy threshold above 0, grace period not negative |
+| `app_user` | Employees and administrators (FR-01, FR-02, FR-04) | Email unique ignoring case; at most one current schedule (FR-10) |
+| `workplace` | Workplace with geofence (FR-06, FR-07) | Valid coordinates, positive radius |
+| `employee_workplace` | Assignment of employees to workplaces (FR-08) | One row per pair |
+| `work_schedule` | Working days, shift and break (FR-09) | End after start, break shorter than the shift |
+| `work_session` | Work interval (FR-12, FR-13) | At most one open session per user (FR-17) |
+| `attendance_record` | Check-in/out mark (FR-18) | Unique client request ID per user (FR-17); an accepted mark has a session (NFR-08) |
+| `refresh_token` | Refresh tokens, hash only (ADR-9) | Unique hash |
+
+Planned entities, not in schema v1: review decision for NEEDS_REVIEW marks (FR-20), PresenceCheck, AbsenceRequest.
+Optional: RemoteSession, Task, Notification, ViolationRecord.
 Presence check results are stored separately from check-in/out marks (FR-35).
-The ER diagram and migrations are produced in a later task (database schema).
 
 ## 4. Consistency: use cases, requirements, components
 

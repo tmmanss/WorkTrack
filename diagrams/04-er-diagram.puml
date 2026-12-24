@@ -1,0 +1,112 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 150
+title WorkTrack - ER Diagram (schema v1, core scenario)
+hide circle
+skinparam linetype ortho
+
+entity "organization" as organization {
+  * id : bigint <<PK>>
+  --
+  * name : varchar
+  * time_zone : varchar
+  * gps_accuracy_threshold_meters : double
+  * grace_period_minutes : integer
+  * created_at : timestamptz
+}
+
+entity "app_user" as app_user {
+  * id : bigint <<PK>>
+  --
+  * organization_id : bigint <<FK>>
+  work_schedule_id : bigint <<FK>>
+  * email : varchar <<unique, ignoring case>>
+  * password_hash : varchar
+  * full_name : varchar
+  * role : EMPLOYEE | ADMINISTRATOR
+  * active : boolean
+  * created_at : timestamptz
+}
+
+entity "work_schedule" as work_schedule {
+  * id : bigint <<PK>>
+  --
+  * organization_id : bigint <<FK>>
+  * name : varchar
+  * working_days : smallint[]
+  * start_time : time
+  * end_time : time
+  * break_minutes : integer
+  * created_at : timestamptz
+}
+
+entity "workplace" as workplace {
+  * id : bigint <<PK>>
+  --
+  * organization_id : bigint <<FK>>
+  * name : varchar
+  * address : varchar
+  * latitude : double
+  * longitude : double
+  * radius_meters : double
+  * active : boolean
+  * created_at : timestamptz
+}
+
+entity "employee_workplace" as employee_workplace {
+  * user_id : bigint <<PK, FK>>
+  * workplace_id : bigint <<PK, FK>>
+}
+
+entity "work_session" as work_session {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  * workplace_id : bigint <<FK>>
+  * started_at : timestamptz
+  ended_at : timestamptz
+  ..
+  one open session per user
+}
+
+entity "attendance_record" as attendance_record {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  * workplace_id : bigint <<FK>>
+  work_session_id : bigint <<FK>>
+  * client_request_id : uuid
+  * type : CHECK_IN | CHECK_OUT
+  * status : ACCEPTED | REJECTED | NEEDS_REVIEW
+  * latitude : double
+  * longitude : double
+  * accuracy_meters : double
+  * distance_meters : double
+  * recorded_at : timestamptz
+  ..
+  unique (user_id, client_request_id)
+}
+
+entity "refresh_token" as refresh_token {
+  * id : bigint <<PK>>
+  --
+  * user_id : bigint <<FK>>
+  * token_hash : varchar <<unique>>
+  * created_at : timestamptz
+  * expires_at : timestamptz
+  revoked_at : timestamptz
+}
+
+organization ||--o{ app_user
+organization ||--o{ work_schedule
+organization ||--o{ workplace
+work_schedule |o--o{ app_user
+app_user ||--o{ employee_workplace
+workplace ||--o{ employee_workplace
+app_user ||--o{ work_session
+workplace ||--o{ work_session
+app_user ||--o{ attendance_record
+workplace ||--o{ attendance_record
+work_session |o--o{ attendance_record
+app_user ||--o{ refresh_token
+@enduml
