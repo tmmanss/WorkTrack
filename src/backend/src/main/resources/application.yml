@@ -16,7 +16,10 @@ spring:
     hibernate:
       ddl-auto: validate # schema changes only through Flyway migrations (ADR-7)
   flyway:
-    locations: classpath:db/migration
+    # Demo data for local development: add classpath:db/demo and set DEMO_PASSWORD (ADR-12)
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
+    placeholders:
+      demo_password: ${DEMO_PASSWORD:}
 
 server:
   port: ${SERVER_PORT:8080}
