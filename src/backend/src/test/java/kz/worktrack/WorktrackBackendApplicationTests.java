@@ -31,4 +31,9 @@ class WorktrackBackendApplicationTests {
 		assertThat(result).isEqualTo(1);
 	}
 
+	@Test
+	void demoDataIsNotAppliedByDefault() {
+		assertThat(jdbcTemplate.queryForObject("select count(*) from app_user", Integer.class)).isZero();
+	}
+
 }

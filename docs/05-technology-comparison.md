@@ -152,6 +152,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-9 | Authentication tokens | Access JWT 15 min, rotating refresh token 14 days | Long-lived JWT only, server sessions | FR-01, FR-04, NFR-01, NFR-02 |
 | ADR-10 | Web panel tooling | Vite, Ant Design, TanStack Query, React Router, Leaflet + OSM | CRA/Next.js, MUI, plain `fetch` state, Google Maps | FR-06, FR-27, NFR-11 |
 | ADR-11 | Mobile app libraries | Riverpod, dio, flutter_secure_storage, geolocator, go_router | Provider, BLoC, `http` | FR-12 to FR-19, NFR-05, NFR-10 |
+| ADR-12 | Database schema v1 | Settings as `organization` columns, integrity rules in the database, opt-in demo data | Settings table, checks only in Java, demo data as `V2` | FR-10, FR-17, FR-25, NFR-04, NFR-08 |
 
 ## 8. Risks of the chosen stack
 
@@ -159,7 +160,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-11)
+## 9. Implementation-level decisions (ADR-6 to ADR-12)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -271,3 +272,26 @@ would be wrong. FR-19 is met by keeping the pending action on screen with a clea
 reuses the same request ID (FR-17).
 **Trade-offs:** Riverpod has more concepts than Provider; Provider stays a fallback if Riverpod slows down development.
 Background execution and push for presence checks are decided after the Android background location spike.
+
+### ADR-12: Database schema v1 and demo data
+
+**Status:** Accepted, 2026-12-25.
+**Context.** Schema for the core scenario (login, check-in/out, worked time); marks must be consistent and free of
+duplicates (FR-17, NFR-08), thresholds belong to the organization (FR-25), no passwords in the repository (NFR-04).
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Organization settings (accuracy threshold, grace period) | + Columns in `organization` | ~ Separate settings table | Few settings, always 1:1, no extra join |
+| Integrity rules (one open session, unique request ID, value ranges) | + Constraints in PostgreSQL, repeated in services for clear errors | − Checks only in Java | Two parallel requests can both pass a check in Java |
+| Assigned schedule | + `app_user.work_schedule_id` | ~ Assignment table with periods | One current schedule per employee (FR-10) without extra rules |
+| Working days | + `smallint[]` with ISO day numbers | ~ Seven boolean columns, child table | One value, checked by a constraint |
+| Primary keys | + `bigint` identity | ~ UUID | Simple; access is checked on the server, not hidden by IDs |
+| Demo data | + Repeatable migration in `db/demo`, enabled by `FLYWAY_LOCATIONS` | − `V2` in `db/migration` | `V2` would create known accounts in every database |
+| Demo password | + `DEMO_PASSWORD` from `.env`, hashed by `pgcrypto` (BCrypt) | − Hash in the repository | No password or hash in git (NFR-04) |
+
+**Decision:** the "Chosen" column. Defaults: accuracy threshold 50 m (as in [09-verification-plan.md](09-verification-plan.md)),
+grace period 10 minutes, time zone `Asia/Almaty`; all are stored per organization.
+**Trade-offs:** a database created with demo data cannot be started without `db/demo` (Flyway validation), which also
+keeps demo accounts from being carried over unnoticed; no history of schedule assignments, so recalculating an old session uses the current schedule; night
+shifts across midnight are not supported (FR-09 requires the end after the start). That records of one user belong to
+the same organization is checked in services, not by the database.

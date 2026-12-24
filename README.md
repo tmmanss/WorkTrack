@@ -114,6 +114,11 @@ and `DB_URL=jdbc:postgresql://localhost:5433/worktrack` in `.env`.
 
 The schema is created by Flyway migrations when the backend starts.
 
+Demo data (local development only) is added when `FLYWAY_LOCATIONS` in `.env` includes `classpath:db/demo`:
+one organization, workplace and schedule, and the users `admin@demo.example` and `employee@demo.example`.
+Both get the password from `DEMO_PASSWORD`. Changing it later does not change existing demo users.
+A database with demo data does not start without `db/demo` (Flyway validation); to work without it, use a new database.
+
 ### 3. Backend
 
 ```bash
