@@ -1,0 +1,35 @@
+@startuml
+skinparam dpi 150
+title WorkTrack - Review of a NEEDS_REVIEW mark (ADR-19)
+actor Administrator
+participant "Admin client" as W
+participant "Backend" as B
+database "PostgreSQL" as DB
+
+Administrator -> W : open the list
+W -> B : GET /api/admin/reviews
+B -> DB : NEEDS_REVIEW marks of the own organization
+B --> W : employee, workplace, time, distance, accuracy
+
+Administrator -> W : approve, or reject with a comment\n(check-in: optional confirmed start)
+W -> B : POST /api/admin/reviews/{markId}/approve or reject
+B -> DB : begin, find the mark in the own organization, lock the employee
+alt mark not found
+  B --> W : 404
+else already resolved
+  B --> W : 409
+else invalid comment or confirmed start
+  B --> W : 400 with the field
+else approve
+  B -> DB : mark ACCEPTED, save the decision
+else reject check-out
+  B -> DB : mark REJECTED, save the decision; the time stays
+else reject check-in with a confirmed start
+  B -> DB : mark REJECTED, save the decision,\nsession starts at the confirmed time
+else reject check-in without a start
+  B -> DB : mark REJECTED, save the decision,\nsession not counted, closed if it was open
+end
+B -> DB : commit
+B --> W : 200 decision and session
+W --> Administrator : result
+@enduml

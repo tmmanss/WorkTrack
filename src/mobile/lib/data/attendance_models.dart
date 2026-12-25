@@ -98,14 +98,15 @@ class TodayAttendance {
         Mark(
           type: MarkType.checkIn,
           status: MarkStatus.fromCode(session['checkInStatus'] as String),
-          time: DateTime.parse(session['startedAt'] as String),
+          time: DateTime.parse(session['checkedInAt'] as String),
           workplaceName: session['workplaceName'] as String,
         ),
-        if (session['endedAt'] case final String endedAt)
+        // A session closed by an administrator has an end without a check-out (ADR-19).
+        if (session['checkOutStatus'] case final String status)
           Mark(
             type: MarkType.checkOut,
-            status: MarkStatus.fromCode(session['checkOutStatus'] as String),
-            time: DateTime.parse(endedAt),
+            status: MarkStatus.fromCode(status),
+            time: DateTime.parse(session['endedAt'] as String),
             workplaceName: session['workplaceName'] as String,
           ),
       ],
