@@ -157,6 +157,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-14 | Admin and profile API | Organization taken from the token, deactivation instead of deletion, Swagger UI off by default | Organization ID in the URL, physical deletion, Swagger UI always on | FR-04 to FR-11, NFR-02, NFR-03, NFR-12 |
 | ADR-15 | Check-in/out rules | Ellipsoid-based distance, NEEDS_REVIEW opens and closes a session, server chooses the workplace | Haversine, PostGIS, session only after review, workplace chosen in the app | FR-07, FR-08, FR-12 to FR-18, NFR-08, NFR-09 |
 | ADR-16 | Worked time | Break deducted beyond half of the shift, planned shift copied into the session | Break never or always deducted, calculation by the current schedule | FR-22, FR-23, FR-25, FR-26 |
+| ADR-17 | Mobile session and texts | One shared token refresh, session kept without a network, employees only, English texts in one file | Refresh per request, logout on any error, localization files now | FR-01, FR-05, FR-11, FR-19, NFR-04 |
 
 ## 8. Risks of the chosen stack
 
@@ -164,7 +165,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-16)
+## 9. Implementation-level decisions (ADR-6 to ADR-17)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -397,3 +398,24 @@ schedule or on a day off only the presence is counted. Sessions with NEEDS_REVIE
 session is shown but not counted.
 **Trade-offs:** if the break is 0 and an employee does not mark lunch, it counts as worked time. A forgotten check-out leaves the
 session open and uncounted until it is closed (FR-21, priority Should).
+
+### ADR-17: Mobile session, server address and texts
+
+**Status:** Accepted, 2026-12-25. Details of ADR-9 and ADR-11 for the mobile app; the language is the student's decision.
+**Context.** The app keeps the user signed in (FR-01), shows clear errors (FR-19) and stores no secrets in the repository
+(NFR-04). The server closes all sessions when a refresh token is used twice (ADR-13).
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Token refresh | + One refresh shared by all waiting requests, each request is repeated once | − Refresh per request | Parallel refreshes would close every session of the user |
+| Token storage | + One encrypted entry with both tokens, Android backup off | ~ Two entries | The pair is always replaced together and does not leave the device |
+| No network at start or during a refresh | + Session is kept, error with a retry button | − Logout | A weak connection must not force a new login |
+| Administrator account | + Refused after the role check, nothing is saved | ~ Allowed with an empty app | Administrators use the web panel |
+| Server address | + `--dart-define=API_BASE_URL`, default is the emulator host | ~ Setting in the app | Users do not need it; no address in the code of a release |
+| HTTP without TLS | + Only in the debug build | − Everywhere | Passwords and locations must be encrypted outside local development |
+| Texts | + English, all in `strings.dart` | ~ Localization files (ARB) now | Matches the prototype; Russian and Kazakh can be added later |
+| Riverpod version | + 2.6, resolved by pub for Flutter 3.41.5 | ~ 3.x | 3.x needs a newer Flutter SDK; the update is a separate change |
+
+**Decision:** the "Chosen" column.
+**Trade-offs:** if the app is closed exactly during a refresh, the new token can be lost and the user logs in again. After a logout
+without a network the refresh token stays valid on the server until it expires (at most 14 days), but the device no longer has it.
