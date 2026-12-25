@@ -103,7 +103,7 @@ in the same pull request as the feature.
 Let `d` be the measured distance to the workplace, `R` the geofence radius, `acc` the reported GPS accuracy
 and `A_max` the accuracy threshold (default 50 m, configurable):
 
-1. if `acc > A_max` then NEEDS_REVIEW;
+1. if `acc > A_max` or `acc` is unknown (reported as 0) then NEEDS_REVIEW;
 2. otherwise, if `d <= R` then ACCEPTED;
 3. otherwise, if `d - acc <= R` (the uncertainty circle touches the zone) then NEEDS_REVIEW;
 4. otherwise REJECTED.
@@ -115,7 +115,7 @@ evaluation report with the reason.
 
 #### EXP-1. Distance calculation accuracy (EQ1, NFR-09)
 
-- **Method:** compare the implemented formula (Haversine) with reference values computed by an independent
+- **Method:** compare the implemented formula (ADR-15) with reference values computed by an independent
   geodesic calculation on the ellipsoid, for at least 30 coordinate pairs near the planned test locations
   (latitude about 51 degrees) at distances of 10, 25, 50, 100, 200 and 500 m in different directions.
 - **Metrics:** absolute error in metres (maximum and mean) by distance.
