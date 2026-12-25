@@ -2,8 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config.dart';
+import '../data/attendance_models.dart';
+import '../data/attendance_repository.dart';
 import '../data/auth_interceptor.dart';
 import '../data/auth_repository.dart';
+import '../data/location_service.dart';
 import '../data/models.dart';
 import '../data/profile_repository.dart';
 import '../data/token_storage.dart';
@@ -41,6 +44,18 @@ final apiClientProvider = Provider<Dio>((ref) {
   dio.interceptors.add(AuthInterceptor(dio, ref.watch(authRepositoryProvider)));
   return dio;
 });
+
+final locationServiceProvider = Provider<LocationService>(
+  (ref) => const GeolocatorLocationService(),
+);
+
+final attendanceRepositoryProvider = Provider<AttendanceRepository>(
+  (ref) => AttendanceRepository(ref.watch(apiClientProvider)),
+);
+
+final todayProvider = FutureProvider.autoDispose<TodayAttendance>(
+  (ref) => ref.watch(attendanceRepositoryProvider).today(),
+);
 
 final profileProvider = FutureProvider.autoDispose<Profile>(
   (ref) => ProfileRepository(ref.watch(apiClientProvider)).load(),

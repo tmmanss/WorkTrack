@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:worktrack_mobile/data/location_service.dart';
 import 'package:worktrack_mobile/data/models.dart';
 import 'package:worktrack_mobile/data/token_storage.dart';
 
@@ -39,6 +40,18 @@ class FakeServer implements HttpClientAdapter {
 
   /// When set, answers wait for it.
   Completer<void>? gate;
+
+  /// Attendance: the next decision, received marks and the open session.
+  String markStatus = 'ACCEPTED';
+  final marks = <Map<String, dynamic>>[];
+  DateTime? sessionStart;
+  Map<String, dynamic>? day;
+
+  /// Saves the mark but loses the answer once, like a broken connection.
+  bool loseNextAnswer = false;
+
+  int? refuseMarksWith;
+  final _saved = <String, Map<String, dynamic>>{};
 
   int _issued = 0;
   String? validAccess;
@@ -104,9 +117,54 @@ class FakeServer implements HttpClientAdapter {
       }),
       '/api/me/schedule' =>
         schedule == null ? _json(404, {}) : _json(200, schedule),
+      '/api/attendance/check-in' => _mark('CHECK_IN', body!),
+      '/api/attendance/check-out' => _mark('CHECK_OUT', body!),
+      '/api/attendance/current' => _json(200, {
+        'session': sessionStart == null
+            ? null
+            : {
+                'startedAt': sessionStart!.toIso8601String(),
+                'workplaceName': 'Office',
+                'checkInStatus': 'ACCEPTED',
+              },
+      }),
+      '/api/attendance/history' => _json(200, {
+        'to': '2026-12-25',
+        'days': [?day],
+      }),
       _ => _json(404, {}),
     };
   }
+
+  ResponseBody _mark(String type, Map<String, dynamic> body) {
+    marks.add(body);
+    if (refuseMarksWith case final status?) {
+      return _json(status, {'detail': 'A work session is already open'});
+    }
+    final result = _saved.putIfAbsent(body['requestId'] as String, () {
+      final now = DateTime.now().toUtc();
+      if (markStatus != 'REJECTED') {
+        sessionStart = type == 'CHECK_IN' ? now : null;
+      }
+      return {
+        'type': type,
+        'status': markStatus,
+        'recordedAt': now.toIso8601String(),
+        'workplaceName': 'Office',
+        'distanceMeters': 333.4,
+      };
+    });
+    if (loseNextAnswer) {
+      loseNextAnswer = false;
+      throw DioException.connectionError(
+        requestOptions: RequestOptions(),
+        reason: 'connection lost',
+      );
+    }
+    return _json(200, result);
+  }
+
+  int get savedMarks => _saved.length;
 
   static ResponseBody _json(int status, Object? body) =>
       ResponseBody.fromString(
@@ -119,4 +177,28 @@ class FakeServer implements HttpClientAdapter {
 
   @override
   void close({bool force = false}) {}
+}
+
+class FakeLocationService implements LocationService {
+  LocationProblem? problem;
+  DeviceLocation location = const DeviceLocation(
+    latitude: 51.09,
+    longitude: 71.418,
+    accuracyMeters: 10,
+  );
+  int reads = 0;
+  final openedSettings = <LocationProblem>[];
+
+  @override
+  Future<DeviceLocation> read() async {
+    reads++;
+    if (problem case final problem?) {
+      throw LocationException(problem);
+    }
+    return location;
+  }
+
+  @override
+  Future<void> openSettings(LocationProblem problem) async =>
+      openedSettings.add(problem);
 }

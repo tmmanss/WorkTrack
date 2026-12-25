@@ -25,10 +25,16 @@ void main() {
         overrides: [
           httpClientAdapterProvider.overrideWithValue(server),
           tokenStorageProvider.overrideWithValue(storage),
+          locationServiceProvider.overrideWithValue(FakeLocationService()),
         ],
         child: const WorkTrackApp(),
       ),
     );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openProfile(WidgetTester tester) async {
+    await tester.tap(find.text(Strings.profile));
     await tester.pumpAndSettle();
   }
 
@@ -50,6 +56,7 @@ void main() {
       await startApp(tester);
       await logIn(tester);
       await tester.pumpAndSettle();
+      await openProfile(tester);
 
       expect(find.text('Test Employee'), findsOneWidget);
       expect(find.text('Test Organization'), findsOneWidget);
@@ -182,6 +189,7 @@ void main() {
     testWidgets('logout leads to login also after a restart', (tester) async {
       storage.tokens = server.issue();
       await startApp(tester);
+      await openProfile(tester);
       await tester.tap(find.text(Strings.logOut));
       await tester.pumpAndSettle();
 
@@ -197,6 +205,7 @@ void main() {
     server.schedule = null;
     storage.tokens = server.issue();
     await startApp(tester);
+    await openProfile(tester);
 
     expect(find.text(Strings.noSchedule), findsOneWidget);
   });

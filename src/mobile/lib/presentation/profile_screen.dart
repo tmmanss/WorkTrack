@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/models.dart';
 import '../state/providers.dart';
 import '../state/session_notifier.dart';
+import 'load_error.dart';
 import 'strings.dart';
 
 /// Own profile, workplaces and schedule (FR-05, FR-11).
@@ -40,7 +41,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Center(child: CircularProgressIndicator()),
                 ),
               ],
-              AsyncError(:final error) => [_LoadError(error)],
+              AsyncError(:final error) => [
+                LoadError(
+                  error,
+                  onRetry: () => ref.invalidate(profileProvider),
+                ),
+              ],
               AsyncValue(:final value?) => [
                 _Person(value),
                 const SizedBox(height: 16),
@@ -53,31 +59,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               onPressed: _loggingOut ? null : _logOut,
               icon: const Icon(Icons.logout),
               label: const Text(Strings.logOut),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadError extends ConsumerWidget {
-  const _LoadError(this.error);
-
-  final Object error;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Text(Strings.error(error), textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => ref.invalidate(profileProvider),
-              child: const Text(Strings.retry),
             ),
           ],
         ),
