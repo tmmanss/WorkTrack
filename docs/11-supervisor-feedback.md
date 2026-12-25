@@ -112,3 +112,20 @@ Comments outside the scope of S-01 to S-12 or updating existing items.
 | Supervisor review of pre-defense 1 | 24.10 to 26.10.2026 | Tag `pre-defense-1`, this report |
 | Interim review | <date> | Pull requests for the requirements update and database schema |
 | Pre-defense 2 | <date> | Database schema, backend (authentication, check-in/out, geofencing), Flutter skeleton |
+
+## 8. Response to the comments, 2026-12-25
+
+Prepared by the student for PA2. "Addressed" means done from the student's side; the supervisor has not confirmed it yet.
+
+| ID | Response | Evidence | State |
+|---|---|---|---|
+| SV-01 | Presence checks moved out of the MVP; the app has no background location. The spike is needed before FR-33 to FR-37 | ADR-18, docs/06 section 8 | Open |
+| SV-02 | FR-20 is Must and implemented; overnight shifts are out of scope | PR #22, docs/06 section 5 | Addressed |
+| SV-03 | Distance on the WGS84 ellipsoid instead of Haversine; error below 0.01 m up to 500 m | ADR-15, PR #18, `GeoDistanceTests` | Addressed |
+| SV-04 | Research core is GPS uncertainty with a review; presence checks are an extension | docs/06 section 8 | Addressed |
+| SV-05 | Accuracy definition confirmed in the Android documentation; EXP-2 run with two error models; two devices are missing | docs/evaluation/exp2-geofence-simulation.md | Partly |
+| SV-06 | Plan, dates and links filled in; unverified literature and comparison cells remain | docs/10, S-01, S-02 | Partly |
+| SV-07 | One branch and one pull request per task (PR #14 to #22), CI on each. The commits are still concentrated on one day | Git history | Partly |
+| SV-08 | MVP frozen, cut list written | docs/06 section 8 | Addressed |
+| SV-09 | Token life cycle decided; retention, access log, rate limit and threat model are open (week 9) | ADR-13, docs/12 section 3 | Partly |
+| SV-10 | Preparation for the individual questions | none | Open |

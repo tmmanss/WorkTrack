@@ -1,0 +1,19 @@
+@startuml
+skinparam dpi 150
+title WorkTrack - Status of a mark (ADR-15, ADR-19)
+hide empty description
+
+state "ACCEPTED" as A
+state "NEEDS_REVIEW" as N
+state "REJECTED" as R
+
+[*] --> A : accuracy known and at most A_max,\ndistance <= radius
+[*] --> N : accuracy unknown or above A_max,\nor the error circle touches the zone
+[*] --> R : distance - accuracy > radius
+N --> A : administrator approves
+N --> R : administrator rejects\nwith a comment
+A --> [*]
+R --> [*]
+
+note bottom of N : The session is opened or closed as usual,\nso poor GPS does not take away working time
+@enduml

@@ -45,13 +45,14 @@ Five interviews with employers and employees are in [docs/02-relevance-evidence.
 
 - **MVP:** authentication and roles, workplaces with geofence, schedules, check-in/out with server-side
   validation, review of uncertain marks, working time calculation, attendance list, day/week/month reports.
-- **Should:** presence checks between check-in and check-out, absence requests, session correction by the
+- **Should, after the MVP:** presence checks between check-in and check-out, absence requests, session correction by the
   administrator, CSV export.
 - **Out of scope for now:** face recognition and photo at check-in, remote work mode, task module,
   payroll and fines, continuous tracking, iOS testing.
-- **Status:** analysis and design stage. Proposal, interviews, literature review, comparisons,
-  requirements, architecture, HTML prototype and verification plan are in `docs/`.
-  Implementation started: backend and mobile app skeletons (WT-13). Supervisor comments and open items: [docs/11-supervisor-feedback.md](docs/11-supervisor-feedback.md).
+- **Status (25.12.2026):** the core scenario works: login in the Android app, check-in with geolocation, server validation,
+  review of uncertain marks, check-out, worked time. 20 of 24 MVP functions are done. Next: attendance and statistics API, web panel.
+  Boundary of the MVP: [docs/06-requirements.md](docs/06-requirements.md), section 8. Supervisor comments:
+  [docs/11-supervisor-feedback.md](docs/11-supervisor-feedback.md).
 
 ## Technologies
 
@@ -83,6 +84,8 @@ No passwords, API keys or personal data are stored in the repository. Use `confi
 - Documentation: [docs/](docs/)
 - Prototype: [docs/08-prototype.md](docs/08-prototype.md)
 - Project plan and risks: [docs/10-project-plan.md](docs/10-project-plan.md)
+- Reports for submission: [docs/reports/](docs/reports/)
+- AI use log: [docs/ai-log.md](docs/ai-log.md)
 
 ## Setup, run and test
 

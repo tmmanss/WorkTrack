@@ -1,0 +1,23 @@
+@startuml
+skinparam dpi 150
+title WorkTrack - Deployment (prototype)
+left to right direction
+
+node "Android phone or emulator" as phone {
+  artifact "WorkTrack app (APK)" as app
+}
+node "Administrator computer" as pc {
+  artifact "Browser: web panel (planned),\nSwagger UI (now)" as web
+}
+node "Backend host" as host {
+  artifact "worktrack-backend.jar\n(Java 21, Spring Boot)" as jar
+}
+database "PostgreSQL 17" as db
+node "GitHub Actions" as ci {
+  artifact "Backend and mobile tests\n(Testcontainers)" as tests
+}
+
+app --> jar : REST / JSON\nHTTP only in debug builds,\nHTTPS in release builds
+web --> jar : REST / JSON
+jar --> db : JDBC, Flyway migrations
+@enduml

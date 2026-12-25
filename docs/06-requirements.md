@@ -4,9 +4,8 @@
 
 - **Priority (MoSCoW):** Must = required for the MVP; Should = important, implemented after the MVP core;
   Could = optional, implemented only if time allows. Won't = out of scope (see section 5).
-- **Evidence:** all requirements are currently marked **Assumption** (derived from the author's domain
-  analysis and comparison of existing systems). After user discussions (WT-2) the column is updated to
-  **Verified (Interview N)** or the requirement is changed or removed.
+- **Evidence:** **Verified (I1 to I5)** or **Partly verified** if the interviews (WT-2) support the requirement;
+  **Assumption** if it comes only from the author's domain analysis and the comparison of existing systems.
 - **Acceptance criterion:** a condition that can be checked by a test or a demonstration.
   Test mapping is defined in `09-verification-plan.md`.
 
@@ -130,7 +129,7 @@
 ## 5. Out of scope (Won't)
 
 Continuous GPS tracking, hidden monitoring, automatic penalties, payroll, iOS release,
-production deployment, guaranteed protection from GPS spoofing.
+production deployment, guaranteed protection from GPS spoofing, overnight shifts (a shift ends on the day it starts, ADR-12).
 
 ## 6. Constraints and assumptions
 
@@ -146,4 +145,24 @@ production deployment, guaranteed protection from GPS spoofing.
 | Use cases and diagrams | FR-01 to FR-32 | WT-7 |
 | Prototype screens | FR-06, FR-11, FR-12, FR-13, FR-26, FR-27, FR-30, FR-31 | WT-8 |
 | Tests and metrics | All Must; FR-14, FR-15, FR-22, FR-36, NFR-06, NFR-09 | WT-9 |
-| Evidence from users | All (status to be updated) | WT-2 |
+| Evidence from users | FR-14 to FR-20, FR-22 to FR-28, FR-33 to FR-40 | WT-2 |
+| Implementation | See section 8 | WT-13 to WT-23 |
+
+## 8. MVP boundary and backlog
+
+Approved by the student on 2026-12-25 (answer to SV-08). The MVP is the 24 Must functions. Should and Could functions start only when all
+Must functions are done.
+
+| Order | Requirements | State on 2026-12-25 | Task |
+|---|---|---|---|
+| Done | FR-01, FR-02, FR-04, FR-06 to FR-20, FR-22, FR-23 (20 functions) | Server and tests done; employee functions also in the app; administrator functions only through the API | WT-13 to WT-21 |
+| 1 | FR-27, FR-28 | Not started | WT-22 |
+| 2 | FR-26 | Server done, the app shows only the current day | Week 7 |
+| 3 | FR-03 | Settings are stored, there is no API to change them | Week 7 |
+| 4 | Web panel for all administrator functions | Not started | Weeks 7 to 9 |
+
+**Change against PA1.** In PA1 presence checks were a Must (research core). Following SV-04 the research core is now the handling of GPS
+uncertainty with a review (EXP-1 to EXP-3); presence checks (FR-33 to FR-37) and EXP-4 become an extension.
+
+**Cut list**, dropped first to last if time is short: FR-38 to FR-44; FR-33 to FR-37; FR-30 to FR-32; FR-29; FR-24, FR-25; FR-21 (WT-23).
+If the web panel is late, its schedule and settings pages stay in Swagger. Login, check-in/out, review and reports are never cut.

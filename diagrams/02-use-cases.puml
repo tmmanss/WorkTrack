@@ -36,7 +36,7 @@ rectangle "WorkTrack" {
   usecase "UC-12 Manage workplaces\nand geofences (FR-06 to FR-08)" as UC12 <<Must>>
   usecase "UC-13 Manage schedules\n(FR-09, FR-10)" as UC13 <<Must>>
   usecase "UC-14 View attendance\nof employees (FR-27)" as UC14 <<Must>>
-  usecase "UC-15 Review NEEDS_REVIEW marks\n(FR-20)" as UC15 <<Should>>
+  usecase "UC-15 Review NEEDS_REVIEW marks\n(FR-20)" as UC15 <<Must>>
   usecase "UC-16 Process requests\n(FR-31, FR-32)" as UC16 <<Should>>
   usecase "UC-17 View statistics\nand reports (FR-28, FR-29)" as UC17 <<Must>>
   usecase "UC-18 Review possible absences\nand unclosed sessions\n(FR-21, FR-36, FR-37)" as UC18 <<Should>>
