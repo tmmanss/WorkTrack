@@ -1,7 +1,7 @@
 @startuml
 !pragma layout smetana
 skinparam dpi 150
-title WorkTrack - ER Diagram (schema v1, core scenario)
+title WorkTrack - ER Diagram (schema v2, core scenario)
 hide circle
 skinparam linetype ortho
 
@@ -65,6 +65,10 @@ entity "work_session" as work_session {
   * workplace_id : bigint <<FK>>
   * started_at : timestamptz
   ended_at : timestamptz
+  shift_start : timestamptz
+  shift_end : timestamptz
+  break_minutes : integer
+  grace_period_minutes : integer
   ..
   one open session per user
 }

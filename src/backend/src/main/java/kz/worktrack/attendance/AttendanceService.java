@@ -2,6 +2,7 @@ package kz.worktrack.attendance;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.Optional;
@@ -9,6 +10,8 @@ import java.util.Optional;
 import kz.worktrack.auth.AppUser;
 import kz.worktrack.auth.AppUserRepository;
 import kz.worktrack.common.ConflictException;
+import kz.worktrack.organization.Organization;
+import kz.worktrack.timecalc.ShiftPlan;
 import kz.worktrack.workplace.Workplace;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -53,7 +56,7 @@ public class AttendanceService {
 		MarkStatus status = decide(user, workplace, request, distance);
 		Instant now = now();
 		WorkSession session = status == MarkStatus.REJECTED ? null
-				: sessions.save(new WorkSession(user, workplace, now));
+				: sessions.save(new WorkSession(user, workplace, now, shiftPlan(user, now)));
 		return save(user, workplace, session, MarkType.CHECK_IN, status, request, distance, now);
 	}
 
@@ -118,6 +121,12 @@ public class AttendanceService {
 	private static MarkStatus decide(AppUser user, Workplace workplace, MarkRequest request, double distance) {
 		return GeofencePolicy.decide(distance, workplace.getRadiusMeters(), request.accuracyMeters(),
 				user.getOrganization().getGpsAccuracyThresholdMeters());
+	}
+
+	private static Optional<ShiftPlan> shiftPlan(AppUser user, Instant now) {
+		Organization organization = user.getOrganization();
+		return ShiftPlan.of(user.getWorkSchedule(), now, ZoneId.of(organization.getTimeZone()),
+				organization.getGracePeriodMinutes());
 	}
 
 	private MarkResponse save(AppUser user, Workplace workplace, WorkSession session, MarkType type,
