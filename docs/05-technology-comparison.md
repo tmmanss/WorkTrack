@@ -158,6 +158,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-15 | Check-in/out rules | Ellipsoid-based distance, NEEDS_REVIEW opens and closes a session, server chooses the workplace | Haversine, PostGIS, session only after review, workplace chosen in the app | FR-07, FR-08, FR-12 to FR-18, NFR-08, NFR-09 |
 | ADR-16 | Worked time | Break deducted beyond half of the shift, planned shift copied into the session | Break never or always deducted, calculation by the current schedule | FR-22, FR-23, FR-25, FR-26 |
 | ADR-17 | Mobile session and texts | One shared token refresh, session kept without a network, employees only, English texts in one file | Refresh per request, logout on any error, localization files now | FR-01, FR-05, FR-11, FR-19, NFR-04 |
+| ADR-18 | Check-in screen and location reading | One foreground reading per mark, precise location required, manual retry with the same request ID | Reading in advance, approximate location, saved queue | FR-12, FR-13, FR-17, FR-19, NFR-05, NFR-10 |
 
 ## 8. Risks of the chosen stack
 
@@ -165,7 +166,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-17)
+## 9. Implementation-level decisions (ADR-6 to ADR-18)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -419,3 +420,25 @@ session open and uncounted until it is closed (FR-21, priority Should).
 **Decision:** the "Chosen" column.
 **Trade-offs:** if the app is closed exactly during a refresh, the new token can be lost and the user logs in again. After a logout
 without a network the refresh token stays valid on the server until it expires (at most 14 days), but the device no longer has it.
+
+### ADR-18: Check-in screen and location reading
+
+**Status:** Accepted, 2026-12-25. Details of ADR-11 and ADR-15 for the mobile app.
+**Context.** An employee checks in and out with few taps (FR-12, FR-13, NFR-10). Location is collected only for a mark
+(NFR-05), and an error must not lose the action (FR-19) or create a second mark (FR-17).
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| When location is read | + Once, after the button is pressed | − In advance, to show "Inside work zone" as in the prototype | NFR-05; the server decides about the zone |
+| Permission | + "While using the app", asked at the first mark | − Background location | Background access is not needed for a mark |
+| Approximate location | + The app asks for the precise one | ~ Send it anyway | Its error is larger than a work zone, the mark would always need a review |
+| Time limit | + 20 seconds, then a message with a retry | − Wait without a limit | The employee sees what to do next |
+| Retry | + By the employee, same request ID, new position | − Automatic sending from a saved queue | No offline queue (ADR-11); the server time at arrival is the mark time (FR-16) |
+| Request ID after a refusal (rejected mark, conflict) | + New ID for the next press | − Same ID | The same ID would return the old result |
+| Timer | + Session start from the server, corrected by the server clock | − Device time only | A wrong clock on the phone must not change the shown time |
+| Libraries | + geolocator 14.1, uuid 4.7 | ~ Own platform code | geolocator is fixed by ADR-11 |
+
+**Decision:** the "Chosen" column. The 20-second limit is an initial value [UNVERIFIED]; it is checked in the GPS accuracy task.
+**Trade-offs:** an unsent mark is kept only while the app is running; after a restart the employee presses the button again and the
+server state is shown first. The prototype text "Your check-in is saved" is replaced by "not confirmed yet", because nothing is saved
+on the phone. On phones with Google services the system can ask to turn on Location Accuracy; the app does not control this dialog.
