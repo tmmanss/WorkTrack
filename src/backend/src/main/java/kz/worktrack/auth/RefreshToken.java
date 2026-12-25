@@ -35,6 +35,17 @@ public class RefreshToken {
 	protected RefreshToken() {
 	}
 
+	RefreshToken(AppUser user, String tokenHash, Instant createdAt, Instant expiresAt) {
+		this.user = user;
+		this.tokenHash = tokenHash;
+		this.createdAt = createdAt;
+		this.expiresAt = expiresAt;
+	}
+
+	void revoke(Instant now) {
+		this.revokedAt = now;
+	}
+
 	public Long getId() {
 		return id;
 	}
