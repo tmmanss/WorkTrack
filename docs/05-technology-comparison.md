@@ -154,6 +154,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-11 | Mobile app libraries | Riverpod, dio, flutter_secure_storage, geolocator, go_router | Provider, BLoC, `http` | FR-12 to FR-19, NFR-05, NFR-10 |
 | ADR-12 | Database schema v1 | Settings as `organization` columns, integrity rules in the database, opt-in demo data | Settings table, checks only in Java, demo data as `V2` | FR-10, FR-17, FR-25, NFR-04, NFR-08 |
 | ADR-13 | Authentication implementation | Spring Security resource server (HS256), all sessions closed on refresh token reuse, RFC 9457 errors | jjwt, RS256, plain 401 on reuse, own error format | FR-01, FR-02, NFR-01 to NFR-03 |
+| ADR-14 | Admin and profile API | Organization taken from the token, deactivation instead of deletion, Swagger UI off by default | Organization ID in the URL, physical deletion, Swagger UI always on | FR-04 to FR-11, NFR-02, NFR-03, NFR-12 |
 
 ## 8. Risks of the chosen stack
 
@@ -161,7 +162,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-13)
+## 9. Implementation-level decisions (ADR-6 to ADR-14)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -319,3 +320,24 @@ deletes all tokens of the user, so old tokens cannot close sessions opened later
 in again; clients must not send parallel refresh requests. An access token of a deactivated user or a closed session works
 until it expires (at most 15 minutes, ADR-9). Login attempts are not limited yet (SV-09, separate task). The refresh cookie
 for the web panel (ADR-9) is added together with the panel.
+
+### ADR-14: Admin and profile API
+
+**Status:** Accepted, 2026-12-25.
+**Context.** Administrators manage workplaces, schedules and employees of their organization (FR-04, FR-06 to FR-10);
+an employee reads only their own data (FR-05, FR-11); the API is documented (NFR-12).
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Organization of the caller | + Claim of the access token | − ID in the URL or body | Request data cannot open another organization; foreign IDs return 404 |
+| Removing workplaces and employees | + Deactivate and activate | − Delete | Attendance history refers to them |
+| Accounts managed here | + Only employees | ~ Administrators too | An administrator cannot lock out themselves or another administrator |
+| Employee password | + Set by the administrator, 8 to 72 characters | ~ Invitation by email | No mail service in the MVP; 72 bytes is the BCrypt limit |
+| Assignments | + `PUT` with the full new value | ~ Separate add and remove calls | Repeating the request gives the same result |
+| API documentation | + springdoc 3.1, enabled by `OPENAPI_ENABLED` | ~ Always on | The description of admin endpoints is not public by default |
+
+**Decision:** the "Chosen" column. Deactivation and password reset delete all refresh tokens of the employee.
+Errors: 400 with the field name in `errors`, 404 for unknown or foreign objects, 409 for an email that is already used.
+**Trade-offs:** lists have no paging, which is enough for the size of one organization in the MVP. An employee cannot change
+the password set by the administrator yet. Changing a shared schedule affects every employee who has it. An inactive
+workplace can still be assigned; check-in to it is refused (FR-07, WT-17).

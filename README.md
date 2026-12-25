@@ -129,6 +129,10 @@ cd src/backend
 
 Check: `http://localhost:8080/actuator/health` returns `{"status":"UP"}`.
 
+API documentation: with `OPENAPI_ENABLED=true` in `.env`, open `http://localhost:8080/swagger-ui.html`. Call
+`POST /api/auth/login`, copy `accessToken` and paste it into the "Authorize" dialog. The API has no registration yet, so
+the first administrator comes from the demo data (section 2).
+
 ### 4. Mobile app
 
 ```bash
