@@ -1,21 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app.dart';
 
 void main() {
-  runApp(const WorkTrackApp());
-}
-
-/// Root widget. Layers, state management and navigation are added in WT-19 (ADR-11).
-class WorkTrackApp extends StatelessWidget {
-  const WorkTrackApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'WorkTrack',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      home: const Scaffold(
-        body: Center(child: Text('WorkTrack')),
-      ),
-    );
-  }
+  runApp(const ProviderScope(child: WorkTrackApp()));
 }
