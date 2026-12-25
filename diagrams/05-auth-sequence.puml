@@ -1,0 +1,43 @@
+@startuml
+skinparam dpi 150
+title WorkTrack - Login, token refresh and logout (ADR-9, ADR-13)
+actor User
+participant "Client app" as C
+participant "Backend" as B
+database "PostgreSQL" as DB
+
+== Login ==
+User -> C : email, password
+C -> B : POST /api/auth/login
+B -> DB : find user by email
+B -> B : check BCrypt hash and active flag
+alt valid
+  B -> DB : save SHA-256 hash of the refresh token
+  B --> C : 200 access token (15 min), refresh token (14 days)
+else wrong email, password or deactivated user
+  B --> C : 401 (same answer for all cases)
+end
+
+== Request ==
+C -> B : GET /api/... (Authorization: Bearer access token)
+B -> B : check signature, expiry and role
+B --> C : 200, 401 (no valid token) or 403 (wrong role)
+
+== Refresh ==
+C -> B : POST /api/auth/refresh (refresh token)
+B -> DB : lock user, find token by hash
+alt active token, active user
+  B -> DB : mark the old token revoked, save the new hash
+  B --> C : 200 new token pair
+else token already revoked (possible theft)
+  B -> DB : delete all refresh tokens of the user
+  B --> C : 401, log in again
+else unknown, expired or deactivated user
+  B --> C : 401
+end
+
+== Logout ==
+C -> B : POST /api/auth/logout (refresh token)
+B -> DB : delete the token
+B --> C : 204
+@enduml

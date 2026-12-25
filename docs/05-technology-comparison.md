@@ -153,6 +153,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-10 | Web panel tooling | Vite, Ant Design, TanStack Query, React Router, Leaflet + OSM | CRA/Next.js, MUI, plain `fetch` state, Google Maps | FR-06, FR-27, NFR-11 |
 | ADR-11 | Mobile app libraries | Riverpod, dio, flutter_secure_storage, geolocator, go_router | Provider, BLoC, `http` | FR-12 to FR-19, NFR-05, NFR-10 |
 | ADR-12 | Database schema v1 | Settings as `organization` columns, integrity rules in the database, opt-in demo data | Settings table, checks only in Java, demo data as `V2` | FR-10, FR-17, FR-25, NFR-04, NFR-08 |
+| ADR-13 | Authentication implementation | Spring Security resource server (HS256), all sessions closed on refresh token reuse, RFC 9457 errors | jjwt, RS256, plain 401 on reuse, own error format | FR-01, FR-02, NFR-01 to NFR-03 |
 
 ## 8. Risks of the chosen stack
 
@@ -160,7 +161,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-12)
+## 9. Implementation-level decisions (ADR-6 to ADR-13)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -295,3 +296,26 @@ grace period 10 minutes, time zone `Asia/Almaty`; all are stored per organizatio
 keeps demo accounts from being carried over unnoticed; no history of schedule assignments, so recalculating an old session uses the current schedule; night
 shifts across midnight are not supported (FR-09 requires the end after the start). That records of one user belong to
 the same organization is checked in services, not by the database.
+
+### ADR-13: Authentication implementation
+
+**Status:** Accepted, 2026-12-25. Details of ADR-9; to be reviewed by the threat model (Pre-Defense 2).
+**Context.** ADR-9 fixes the token model. Open points: library, signing, reaction to a reused refresh token, error format
+(FR-01, FR-02, NFR-01 to NFR-03).
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| JWT library | + Spring Security OAuth2 resource server (Nimbus) | ~ jjwt with an own filter | Token checks are framework code, no own security filter |
+| Signature | + HS256, one secret from `JWT_SECRET` | ~ RS256 key pair | The same server issues and checks tokens |
+| Revoked refresh token used again | + Close all sessions of the user | − Only 401 | It may be stolen; a thief who refreshed first would keep access (student's decision, 2026-12-25) |
+| Parallel refresh | + Lock on the user row | − No lock | Two requests could both rotate the same token |
+| Error format | + Problem details (RFC 9457), built into Spring | ~ Own format | Standard; validation errors are listed in `errors` |
+| Admin access | + URL rule: `/api/admin/**` needs ADMINISTRATOR, everything else needs a token | ~ Annotation on every method | A new endpoint is closed by default |
+
+**Decision:** the "Chosen" column. A rotated token is kept as revoked until it expires; logout deletes the token and a reuse
+deletes all tokens of the user, so old tokens cannot close sessions opened later. The backend does not start if
+`JWT_SECRET` is missing, shorter than 32 bytes or still the placeholder.
+**Trade-offs:** if the network fails during a refresh, the client may retry with an already used token and the user has to log
+in again; clients must not send parallel refresh requests. An access token of a deactivated user or a closed session works
+until it expires (at most 15 minutes, ADR-9). Login attempts are not limited yet (SV-09, separate task). The refresh cookie
+for the web panel (ADR-9) is added together with the panel.

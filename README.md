@@ -96,7 +96,8 @@ No passwords, API keys or personal data are stored in the repository. Use `confi
 
 ### 1. Configuration
 
-Copy `config/.env.example` to `.env` in the repository root and set real values (at least `DB_PASSWORD`).
+Copy `config/.env.example` to `.env` in the repository root and set real values: at least `DB_PASSWORD` and
+`JWT_SECRET` (random, at least 32 bytes, for example from `openssl rand -base64 48`; the backend does not start without it).
 `.env` is ignored by git. The backend reads it automatically; real environment variables take precedence.
 
 ### 2. Database

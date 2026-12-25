@@ -19,6 +19,7 @@ Diagrams (editable sources in `diagrams/`, exports in `diagrams/exports/`):
 | Use Cases | [02-use-cases.puml](/diagrams/02-use-cases.puml) | ![](/diagrams/exports/02-use-cases.png) |
 | Components (draft) | [03-components.puml](/diagrams/03-components.puml) | ![](/diagrams/exports/03-components.png) |
 | ER diagram (schema v1) | [04-er-diagram.puml](/diagrams/04-er-diagram.puml) | ![](/diagrams/exports/04-er-diagram.png) |
+| Login, refresh, logout (sequence) | [05-auth-sequence.puml](/diagrams/05-auth-sequence.puml) | ![](/diagrams/exports/05-auth-sequence.png) |
 
 ## 2. Key architectural principles
 
