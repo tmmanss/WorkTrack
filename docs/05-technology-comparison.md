@@ -156,6 +156,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-13 | Authentication implementation | Spring Security resource server (HS256), all sessions closed on refresh token reuse, RFC 9457 errors | jjwt, RS256, plain 401 on reuse, own error format | FR-01, FR-02, NFR-01 to NFR-03 |
 | ADR-14 | Admin and profile API | Organization taken from the token, deactivation instead of deletion, Swagger UI off by default | Organization ID in the URL, physical deletion, Swagger UI always on | FR-04 to FR-11, NFR-02, NFR-03, NFR-12 |
 | ADR-15 | Check-in/out rules | Ellipsoid-based distance, NEEDS_REVIEW opens and closes a session, server chooses the workplace | Haversine, PostGIS, session only after review, workplace chosen in the app | FR-07, FR-08, FR-12 to FR-18, NFR-08, NFR-09 |
+| ADR-16 | Worked time | Break deducted beyond half of the shift, planned shift copied into the session | Break never or always deducted, calculation by the current schedule | FR-22, FR-23, FR-25, FR-26 |
 
 ## 8. Risks of the chosen stack
 
@@ -163,7 +164,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-15)
+## 9. Implementation-level decisions (ADR-6 to ADR-16)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -372,3 +373,27 @@ Largest error against reference geodesics (geographiclib 2.1, WGS84; 60 pairs ne
 **Decision:** the "Chosen" column; the status follows policy P1 from [09-verification-plan.md](09-verification-plan.md).
 **Trade-offs:** until FR-20 is implemented, NEEDS_REVIEW marks stay in this status. An employee who moves to another workplace
 during the day has to check out at the first one. A false location from the device is not detected (requirements, section 5).
+
+### ADR-16: Worked time calculation
+
+**Status:** Accepted, 2026-12-25 (student's decision). Replaces the trade-off in ADR-12 that old sessions are recalculated by the
+current schedule.
+**Context.** Worked time, lateness and early leaving per day (FR-22, FR-23), shown in the history (FR-26). A schedule has
+only the length of the break, not its time (FR-09).
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Break | + Deducted from time beyond half of the shift | − Always in full; − never | A short day loses nothing, a full day shows 8 hours instead of 9 |
+| Break marked by the employee | + Pauses between sessions count towards the break | − Ignored | The same lunch is not deducted twice |
+| Choice of the administrator | + `breakMinutes` of the schedule: above 0 is deducted, 0 means employees mark the break themselves | ~ Separate setting | No extra setting in the MVP; finer rules are postponed until after the MVP |
+| Schedule changed later | + Shift, break and grace period are copied into the session at check-in (migration `V2`) | − Current schedule | Past lateness does not change |
+| Grace period | + Within it 0, beyond it the full difference | ~ Difference minus the grace period | FR-23; arrival at 09:11 for 09:00 is 11 minutes late |
+| Day of a session | + Local day of check-in in the organization time zone | ~ Split at midnight | Night shifts are not in the MVP (ADR-12) |
+
+**Decision:** the "Chosen" column. Example for 09:00 to 18:00 with a 60-minute break: 9 h present gives 8 h, 5 h gives 4.5 h, 2 h
+gives 2 h. Lateness uses the first check-in of the day, early leaving the last check-out; seconds are
+dropped and neither value exceeds the length of the shift. Without a
+schedule or on a day off only the presence is counted. Sessions with NEEDS_REVIEW marks are counted and flagged; an open
+session is shown but not counted.
+**Trade-offs:** if the break is 0 and an employee does not mark lunch, it counts as worked time. A forgotten check-out leaves the
+session open and uncounted until it is closed (FR-21, priority Should).

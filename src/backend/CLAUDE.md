@@ -1,6 +1,6 @@
 # Backend (Java, Spring Boot)
 
-Decisions: ADR-2, ADR-3, ADR-4, ADR-6 to ADR-9, ADR-12 to ADR-15 in `docs/05`. Components: `docs/07`, `diagrams/03-components.puml`.
+Decisions: ADR-2, ADR-3, ADR-4, ADR-6 to ADR-9, ADR-12 to ADR-16 in `docs/05`. Components: `docs/07`, `diagrams/03-components.puml`.
 
 ## Stack (fixed)
 Maven + `mvnw`, Java 21 LTS, Spring Boot (version pinned in `pom.xml`), Spring Security, Spring Data JPA,
