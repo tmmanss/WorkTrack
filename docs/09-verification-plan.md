@@ -39,6 +39,7 @@ Test IDs (UT-xx, IT-xx, E2E-xx, MT-xx, EXP-x) are referenced from the YouTrack t
 | FR-17 | IT-14, IT-15 | Repeated identical request creates no second record; invalid sequences (check-in with open session, check-out without session) return a clear error |
 | FR-18 | IT-16 | Stored mark contains coordinates, accuracy, time, workplace and validation result |
 | FR-19 | MT-01, MT-02, E2E-03 | GPS off and network off: error message, no crash, retry works, action not lost |
+| FR-20 | IT-23 | Administrator decision changes status and stores author, time and comment |
 | FR-22, FR-23 | UT-06, UT-07 | Worked duration on at least 5 sessions compared with manual calculation; lateness and early leaving with the grace period |
 | FR-26, FR-27 | IT-17, IT-18 | History list; filters by employee, date, status |
 | FR-28 | IT-19 | Statistics for day, week and month equal manual totals on a fixed test data set |
@@ -55,7 +56,6 @@ Test IDs (UT-xx, IT-xx, E2E-xx, MT-xx, EXP-x) are referenced from the YouTrack t
 | Requirement | Test ID | Description |
 |---|---|---|
 | FR-05 | MT-08 | Profile screen shows name, role, organization, workplace |
-| FR-20 | IT-23 | Administrator decision changes status and stores author, time and comment |
 | FR-21 | IT-24 | Session without check-out after shift end plus configured time is flagged |
 | FR-24, FR-25 | UT-09, IT-25 | Overtime calculation; changed setting changes the next calculation |
 | FR-30 to FR-32 | IT-26, IT-27 | Request creation and decision; approved absence is not counted as unexcused |
@@ -78,6 +78,25 @@ in the same pull request as the feature.
 | E2E-02 | Check-in with poor accuracy gives NEEDS_REVIEW; administrator approves; status and history update | FR-15, FR-20 |
 | E2E-03 | Mobile app: login and check-in with mocked location (accepted, outside zone, no location) | FR-12, FR-14, FR-19 |
 | E2E-04 | Web panel: administrator approves a flagged mark (optional) | FR-20, FR-27 |
+
+### 3.5 Automated tests, state on 2026-12-25
+
+Commit `1727418`: 240 backend tests and 44 mobile tests passed. Backend line coverage 96.9%, branch coverage 97.3% (JaCoCo 0.8.13);
+geofence (`GeofencePolicy`, `GeoDistance`) and time calculation (`timecalc`) 100% of lines (NFR-12).
+
+| Test class | Tests | Test IDs |
+|---|---|---|
+| `AuthApiTests`, `SecretKeyTests` | 31 | IT-01, IT-02, IT-20 |
+| `AdminApiTests` | 36 | IT-03, IT-05 to IT-07, IT-09, IT-10, IT-21 |
+| `AttendanceApiTests` | 25 | IT-08, IT-11 to IT-16, IT-22 |
+| `ReviewApiTests` | 18 | IT-23 |
+| `HistoryApiTests` | 12 | IT-17 |
+| `GeoDistanceTests`, `GeofencePolicyTests` | 74 | UT-03 to UT-05, EXP-1 |
+| `WorkdayCalculatorTests` | 24 | UT-06, UT-07 |
+| `CoreSchemaTests`, `WorktrackBackendApplicationTests` | 20 | Database rules, start of the application |
+| `src/mobile/test` | 44 | Login, session, check-in states, MT-01 and MT-02 in a simulated form |
+
+Not done yet: IT-04, IT-18, IT-19 (FR-03, FR-27, FR-28), a full E2E suite, EXP-3, EXP-5.
 
 ## 4. Evaluation of the project aim
 
@@ -132,7 +151,8 @@ evaluation report with the reason.
   fixed random seed.
 - **Error model:** the position error is a circular Gaussian whose standard deviation per axis is
   `acc / 1.51`, so that 68% of the points lie within `acc` of the true position (Android reports accuracy as
-  a 68% confidence radius; to be confirmed in the documentation of the location API used). A second variant adds
+  a 68% confidence radius, [Location.getAccuracy](https://developer.android.com/reference/android/location/Location),
+  accessed 2026-12-25). A second variant adds
   10% outliers with a 3 times larger error to model indoor multipath.
 - **Metrics:**
   - false rejection rate (FRR): share of points truly inside the zone that get REJECTED;
@@ -146,7 +166,7 @@ evaluation report with the reason.
   per day (about 40 marks), 5 marks per day correspond to about 12%. The initial target is RR at most 10%
   of marks; a higher RR is reported as exceeding the workload named by employers. Assumptions: 20 employees
   per site (respondents' sizes are 10+ to 20+ per site), 2 marks per employee per day.
-- **Output:** tables and plots in `docs/evaluation/exp2-geofence-simulation.md`; script in `tests/experiments/`.
+- **Output (done 2026-12-25):** tables and plots in [exp2-geofence-simulation.md](evaluation/exp2-geofence-simulation.md); script in `tests/experiments/`.
 
 #### EXP-3. Field GPS test on a real device (EQ2, FR-15, NFR-05)
 

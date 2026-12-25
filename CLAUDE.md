@@ -3,14 +3,14 @@
 Individual capstone project (Astana IT University, 2026): information system for employee attendance
 and working-time tracking based on geolocation. Monorepo: Spring Boot backend, React + TypeScript web
 admin, Flutter mobile app (Android), PostgreSQL.
-Stage: Pre-Defense 1 submitted (docs, architecture drafts, HTML prototype). No runnable code yet.
+Stage: core scenario works (backend, Android app); web panel not started. PA2 and MTR reports in `docs/reports/`.
 Repository files are written in English; chat with the student in Russian.
 
 ## Priority: MVP first
 - MVP = Must requirements in `docs/06-requirements.md`: auth and roles, workplaces with geofence,
   schedules, check-in/out with server-side validation, NEEDS_REVIEW review, time calculation, reports.
-- Committee feedback: scope is too large (44 FR). Until the MVP cut list is approved, do not plan or
-  implement Should/Could features (presence checks, requests, CSV export, FR-38 to FR-44).
+- Committee feedback: scope is too large (44 FR). The MVP boundary and cut list are approved
+  (`docs/06` section 8). Until all Must functions are done, do not plan or implement Should/Could features (presence checks, requests, CSV export, FR-38 to FR-44).
 - Critical logic (geofence, GPS accuracy status, time calculation, access control) lives only on the server.
 
 ## Where things are
@@ -28,6 +28,8 @@ Read only what the current task needs; link to files instead of copying their co
 | `docs/09-verification-plan.md` | Tests and metrics |
 | `docs/10-project-plan.md` | Plan, milestones, risks (R1...) |
 | `docs/11-supervisor-feedback.md` | Supervisor comments, open questions |
+| `docs/12-standards-check.md` | ISO 29148, ISO 42010, laws of Kazakhstan |
+| `docs/ai-log.md`, `docs/reports/` | AI use log; submitted reports (Word) |
 | `docs/evaluation/` | Interview guide, anonymised answers (I1 to I5) |
 | `diagrams/*.puml`, `diagrams/exports/` | PlantUML sources, PNG/SVG exports |
 | `src/backend/`, `src/web-admin/`, `src/mobile/` | Code; each part has its own CLAUDE.md |

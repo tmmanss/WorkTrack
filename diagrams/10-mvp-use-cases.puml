@@ -1,0 +1,54 @@
+@startuml
+skinparam dpi 150
+title WorkTrack - Use Cases of the MVP
+left to right direction
+skinparam usecase {
+  BackgroundColor<<Done>> #C8E6C9
+  BackgroundColor<<Partly>> #FFF9C4
+  BackgroundColor<<Planned>> #E0E0E0
+}
+actor "Employee" as E
+actor "Administrator" as A
+rectangle "WorkTrack" {
+  usecase "UC-03 View schedule" as UC03 <<Done>>
+  usecase "UC-04 Check in" as UC04 <<Done>>
+  usecase "UC-05 Check out" as UC05 <<Done>>
+  usecase "UC-06 View history" as UC06 <<Partly>>
+  usecase "UC-01 Log in" as UC01 <<Done>>
+  usecase "Validate location" as UCV <<Done>>
+  usecase "Calculate working time" as UCC <<Done>>
+  usecase "UC-10 Manage organization" as UC10 <<Planned>>
+  usecase "UC-11 Manage employees" as UC11 <<Done>>
+  usecase "UC-12 Manage workplaces" as UC12 <<Done>>
+  usecase "UC-13 Manage schedules" as UC13 <<Done>>
+  usecase "UC-14 View attendance" as UC14 <<Planned>>
+  usecase "UC-15 Review marks" as UC15 <<Done>>
+  usecase "UC-17 View statistics" as UC17 <<Planned>>
+}
+E --> UC01
+E --> UC03
+E --> UC04
+E --> UC05
+E --> UC06
+UC04 ..> UCV : <<include>>
+UC05 ..> UCV : <<include>>
+UC05 ..> UCC : <<include>>
+UC01 <-- A
+UC10 <-- A
+UC11 <-- A
+UC12 <-- A
+UC13 <-- A
+UC14 <-- A
+UC15 <-- A
+UC17 <-- A
+UC03 -[hidden]-> UC10
+UC03 -[hidden]-> UC11
+UC06 -[hidden]-> UC12
+UC06 -[hidden]-> UC13
+UC06 -[hidden]-> UC14
+UC01 -[hidden]-> UC15
+UC01 -[hidden]-> UC17
+legend right
+  Green: works (administrator: API only)   Yellow: server only   Grey: planned
+endlegend
+@enduml

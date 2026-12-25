@@ -5,7 +5,7 @@
 The aim is to check the assumptions behind the project (see [01-proposal.md](01-proposal.md)) with people who
 work with attendance tracking, and to separate **verified findings** from **assumptions**.
 
-- **Method:** semi-structured interviews following the guide in [evidence/interview-guide.md](evidence/interview-guide.md).
+- **Method:** semi-structured interviews following the guide in [evidence/interview-guide.md](evaluation/interview-guide.md).
   The answers were collected **in written (text) form**: each respondent answered the guide questions in writing.
   There was no live follow-up questioning.
 - **Respondents:** 5 people (3 employers or managers, 2 employees), found through personal contacts
@@ -15,7 +15,7 @@ work with attendance tracking, and to separate **verified findings** from **assu
   ([08-prototype.md](08-prototype.md)) was not shown to respondents and is not validated with users.
 - **Ethics and data:** respondents took part after an invitation message that stated the purpose and anonymity
   [verify that the message was sent to all five]. Names are removed; respondents appear as I1 to I5.
-  Anonymised answers are in [evidence/interview-transcripts.md](evidence/interview-transcripts.md).
+  Anonymised answers are in [evidence/interview-transcripts.md](evaluation/interview-transcripts.md).
   The original files with names are kept by the author outside the repository and can be shown to the
   supervisor on request.
 
