@@ -1,0 +1,30 @@
+@startuml
+skinparam dpi 150
+title WorkTrack - Check-in and check-out (ADR-15)
+actor Employee
+participant "Mobile app" as M
+participant "Backend" as B
+database "PostgreSQL" as DB
+
+Employee -> M : check in or check out
+M -> M : read position and accuracy,\ncreate request ID
+M -> B : POST /api/attendance/check-in or check-out\n(request ID, coordinates, accuracy)
+B -> DB : begin, lock user
+alt request ID already saved
+  B --> M : 200 saved result, no new record
+else session already open (check-in), no open session (check-out)\nor no active workplace
+  B --> M : 409 with a message
+else new mark
+  B -> B : choose workplace: closest active assigned zone (check-in)\nor workplace of the open session (check-out)
+  B -> B : distance, accuracy -> status; server time
+  alt ACCEPTED or NEEDS_REVIEW
+    B -> DB : open or close the session, save the mark
+  else REJECTED
+    B -> DB : save the mark only
+  end
+  B -> DB : commit
+  B --> M : 200 status, distance, time
+end
+M --> Employee : result
+note over M, B : After a network error the app repeats the request\nwith the same request ID (FR-17, FR-19)
+@enduml

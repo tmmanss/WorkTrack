@@ -155,6 +155,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-12 | Database schema v1 | Settings as `organization` columns, integrity rules in the database, opt-in demo data | Settings table, checks only in Java, demo data as `V2` | FR-10, FR-17, FR-25, NFR-04, NFR-08 |
 | ADR-13 | Authentication implementation | Spring Security resource server (HS256), all sessions closed on refresh token reuse, RFC 9457 errors | jjwt, RS256, plain 401 on reuse, own error format | FR-01, FR-02, NFR-01 to NFR-03 |
 | ADR-14 | Admin and profile API | Organization taken from the token, deactivation instead of deletion, Swagger UI off by default | Organization ID in the URL, physical deletion, Swagger UI always on | FR-04 to FR-11, NFR-02, NFR-03, NFR-12 |
+| ADR-15 | Check-in/out rules | Ellipsoid-based distance, NEEDS_REVIEW opens and closes a session, server chooses the workplace | Haversine, PostGIS, session only after review, workplace chosen in the app | FR-07, FR-08, FR-12 to FR-18, NFR-08, NFR-09 |
 
 ## 8. Risks of the chosen stack
 
@@ -162,7 +163,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-14)
+## 9. Implementation-level decisions (ADR-6 to ADR-15)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -341,3 +342,33 @@ Errors: 400 with the field name in `errors`, 404 for unknown or foreign objects,
 **Trade-offs:** lists have no paging, which is enough for the size of one organization in the MVP. An employee cannot change
 the password set by the administrator yet. Changing a shared schedule affects every employee who has it. An inactive
 workplace can still be assigned; check-in to it is refused (FR-07, WT-17).
+
+### ADR-15: Check-in and check-out rules, distance formula
+
+**Status:** Accepted, 2026-12-25 (student's decision). Supersedes the Haversine formula named in ADR-3; the rest of ADR-3 stays.
+**Context.** The server decides about every mark (FR-12 to FR-18). NFR-09 allows a distance error below 1 m, and the
+supervisor noted that a spherical formula exceeds it at larger distances (SV-03).
+
+Largest error against reference geodesics (geographiclib 2.1, WGS84; 60 pairs near Astana and Almaty, script
+`tests/experiments/geodesic_reference.py`):
+
+| Distance | Haversine | Chosen formula |
+|---|---|---|
+| 100 m | 0.31 m | below 0.001 m |
+| 200 m | 0.63 m | below 0.001 m |
+| 500 m | 1.57 m | below 0.001 m |
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Distance | + Straight line between Earth-centred WGS84 coordinates, corrected for curvature | − Haversine; ~ PostGIS | Meets NFR-09 up to 500 m; a few lines of code, no database extension |
+| Session for a NEEDS_REVIEW mark | + Opened and closed as usual, the mark keeps its status | − Only after the review | Poor GPS must not take away working time; the review (FR-20) comes later |
+| REJECTED mark | + Stored, the session does not change | ~ Not stored | FR-18; the employee can try again |
+| Workplace at check-in | + Server: assigned active workplace whose zone border is closest | ~ Chosen in the app | Fewer taps (NFR-10); works for overlapping zones of different size |
+| Workplace at check-out | + Workplace of the open session | ~ Any assigned workplace | A session belongs to one workplace; it can be closed even if the workplace was deactivated |
+| Accuracy 0 | + NEEDS_REVIEW | − Treated as perfect | A real measurement always has an error, so 0 means unknown |
+| Repeated request | + Same request ID returns the saved result | ~ 409 | The app can safely retry after a network error (FR-19) |
+| Parallel requests | + Lock on the user row, unique constraints as a second barrier | − Check only | Two requests could both open a session |
+
+**Decision:** the "Chosen" column; the status follows policy P1 from [09-verification-plan.md](09-verification-plan.md).
+**Trade-offs:** until FR-20 is implemented, NEEDS_REVIEW marks stay in this status. An employee who moves to another workplace
+during the day has to check out at the first one. A false location from the device is not detected (requirements, section 5).

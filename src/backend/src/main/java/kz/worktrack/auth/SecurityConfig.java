@@ -32,7 +32,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
-/** Access rules (FR-02, NFR-02): closed by default, {@code /api/admin/**} only for administrators. */
+/**
+ * Access rules (FR-02, NFR-02): closed by default, {@code /api/admin/**} only for administrators,
+ * {@code /api/attendance/**} only for employees.
+ */
 @Configuration
 @EnableConfigurationProperties(AuthProperties.class)
 class SecurityConfig {
@@ -62,6 +65,8 @@ class SecurityConfig {
 				.permitAll()
 				.requestMatchers("/api/admin/**")
 				.hasRole(Role.ADMINISTRATOR.name())
+				.requestMatchers("/api/attendance/**")
+				.hasRole(Role.EMPLOYEE.name())
 				.anyRequest()
 				.authenticated())
 			.oauth2ResourceServer(server -> server
