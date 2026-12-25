@@ -39,12 +39,16 @@ class SecurityConfig {
 
 	private static final int MIN_SECRET_BYTES = 32;
 
-	/** Public endpoints. Bearer tokens are not read here, so an expired one does not block refresh. */
+	/**
+	 * Public endpoints; API documentation answers 404 unless it is enabled.
+	 * Bearer tokens are not read here, so an expired one does not block refresh.
+	 */
 	@Bean
 	@Order(1)
 	SecurityFilterChain publicEndpoints(HttpSecurity http) throws Exception {
 		return stateless(http)
-			.securityMatcher("/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/actuator/health")
+			.securityMatcher("/api/auth/login", "/api/auth/refresh", "/api/auth/logout", "/actuator/health",
+					"/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
 			.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
 			.build();
 	}

@@ -1,6 +1,6 @@
 # Backend (Java, Spring Boot)
 
-Decisions: ADR-2, ADR-3, ADR-4, ADR-6 to ADR-9, ADR-12, ADR-13 in `docs/05`. Components: `docs/07`, `diagrams/03-components.puml`.
+Decisions: ADR-2, ADR-3, ADR-4, ADR-6 to ADR-9, ADR-12 to ADR-14 in `docs/05`. Components: `docs/07`, `diagrams/03-components.puml`.
 
 ## Stack (fixed)
 Maven + `mvnw`, Java 21 LTS, Spring Boot (version pinned in `pom.xml`), Spring Security, Spring Data JPA,
@@ -17,6 +17,7 @@ PostgreSQL, Flyway (SQL in `src/main/resources/db/migration`), springdoc-openapi
 - Auth (ADR-9): access JWT 15 min in `Authorization: Bearer`; refresh token 14 days, stored hashed,
   rotated on use, refused for deactivated users. Lifetimes come from configuration. BCrypt for passwords.
 - Admin endpoints live under `/api/admin/**`; all other endpoints need a token unless listed in `SecurityConfig`.
+- The organization and user ID come from the token (`CurrentUser`), never from request data; foreign IDs give 404.
 - One error format (RFC 9457 problem details) via `@ControllerAdvice` in `common`; 400 for invalid input (NFR-03), 401/403 for auth.
 - Thresholds (accuracy, grace period) come from organization settings (FR-25).
 

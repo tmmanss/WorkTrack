@@ -184,6 +184,12 @@ class AuthApiTests {
 			.andExpect(jsonPath("$.status").value(401));
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = { "/v3/api-docs", "/swagger-ui/index.html" })
+	void apiDocumentationIsOffByDefault(String path) throws Exception {
+		mvc.perform(get(path)).andExpect(status().isNotFound());
+	}
+
 	@Test
 	void healthIsPublic() throws Exception {
 		mvc.perform(get("/actuator/health")).andExpect(status().isOk());

@@ -47,6 +47,24 @@ public class Workplace {
 	protected Workplace() {
 	}
 
+	Workplace(Organization organization, Instant createdAt) {
+		this.organization = organization;
+		this.createdAt = createdAt;
+		this.active = true;
+	}
+
+	void update(String name, String address, double latitude, double longitude, double radiusMeters) {
+		this.name = name;
+		this.address = address;
+		this.latitude = latitude;
+		this.longitude = longitude;
+		this.radiusMeters = radiusMeters;
+	}
+
+	void setActive(boolean active) {
+		this.active = active;
+	}
+
 	public Long getId() {
 		return id;
 	}
