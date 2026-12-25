@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -106,8 +107,12 @@ public class HistoryService {
 			.filter(Objects::nonNull)
 			.findFirst()
 			.orElse(null);
-		WorkdayResult result = sessions.isEmpty() ? new WorkdayResult(0, 0, 0, 0)
-				: WorkdayCalculator.calculate(sessions.stream().map(HistoryService::interval).toList(), plan);
+		List<WorkInterval> counted = sessions.stream()
+			.filter(WorkSession::isCounted)
+			.map(HistoryService::interval)
+			.toList();
+		WorkdayResult result = counted.isEmpty() ? new WorkdayResult(0, 0, 0, 0)
+				: WorkdayCalculator.calculate(counted, plan);
 		List<HistoryResponse.Session> items = sessions.stream()
 			.map(session -> item(session, marksBySession.getOrDefault(session.getId(), List.of())))
 			.toList();
@@ -125,17 +130,16 @@ public class HistoryService {
 
 	private static HistoryResponse.Session item(WorkSession session, List<AttendanceRecord> marks) {
 		WorkInterval interval = interval(session);
-		return new HistoryResponse.Session(session.getId(), session.getStartedAt(), session.getEndedAt(),
-				interval.isOpen() ? null : interval.duration().toMinutes(), session.getWorkplace().getName(),
-				status(marks, MarkType.CHECK_IN), status(marks, MarkType.CHECK_OUT));
+		Optional<AttendanceRecord> checkIn = find(marks, MarkType.CHECK_IN);
+		return new HistoryResponse.Session(session.getId(),
+				checkIn.map(AttendanceRecord::getRecordedAt).orElse(session.getStartedAt()), session.getStartedAt(),
+				session.getEndedAt(), interval.isOpen() ? null : interval.duration().toMinutes(),
+				session.getWorkplace().getName(), checkIn.map(AttendanceRecord::getStatus).orElse(null),
+				find(marks, MarkType.CHECK_OUT).map(AttendanceRecord::getStatus).orElse(null), session.isCounted());
 	}
 
-	private static MarkStatus status(List<AttendanceRecord> marks, MarkType type) {
-		return marks.stream()
-			.filter(mark -> mark.getType() == type)
-			.map(AttendanceRecord::getStatus)
-			.findFirst()
-			.orElse(null);
+	private static Optional<AttendanceRecord> find(List<AttendanceRecord> marks, MarkType type) {
+		return marks.stream().filter(mark -> mark.getType() == type).findFirst();
 	}
 
 	private static WorkInterval interval(WorkSession session) {

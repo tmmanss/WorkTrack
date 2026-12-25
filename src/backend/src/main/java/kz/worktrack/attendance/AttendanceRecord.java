@@ -78,6 +78,11 @@ public class AttendanceRecord {
 		this.recordedAt = recordedAt;
 	}
 
+	/** The only change of a saved mark: the decision about a NEEDS_REVIEW mark (FR-20). */
+	void resolve(MarkStatus decided) {
+		this.status = decided;
+	}
+
 	public Long getId() {
 		return id;
 	}

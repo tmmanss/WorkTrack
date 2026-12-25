@@ -272,6 +272,7 @@ void main() {
       'lateMinutes': 21,
       'sessions': [
         {
+          'checkedInAt': '2026-12-25T04:21:00Z',
           'startedAt': '2026-12-25T04:21:00Z',
           'endedAt': '2026-12-25T08:00:00Z',
           'workplaceName': 'Office',
@@ -296,5 +297,32 @@ void main() {
     final review = tester.getTopLeft(find.text('Needs review')).dy;
     final accepted = tester.getTopLeft(find.text('Accepted')).dy;
     expect(rejected < review && review < accepted, isTrue);
+  });
+
+  testWidgets('check-in rejected by the administrator: no check-out is shown', (
+    tester,
+  ) async {
+    server.day = {
+      'date': '2026-12-25',
+      'workedMinutes': 0,
+      'lateMinutes': 0,
+      'sessions': [
+        {
+          'checkedInAt': '2026-12-25T04:00:00Z',
+          'startedAt': '2026-12-25T04:00:00Z',
+          'endedAt': '2026-12-25T04:30:00Z',
+          'workplaceName': 'Office',
+          'checkInStatus': 'REJECTED',
+          'checkOutStatus': null,
+          'counted': false,
+        },
+      ],
+      'rejectedAttempts': <Object>[],
+    };
+    await startApp(tester);
+
+    expect(find.text('Rejected'), findsOneWidget);
+    expect(find.text('Check out'), findsNothing);
+    expect(button('Check in'), findsOneWidget);
   });
 }

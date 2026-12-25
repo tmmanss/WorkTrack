@@ -66,8 +66,8 @@ class AttendanceApiTests {
 
 	@BeforeEach
 	void createEmployeeWithWorkplace() throws Exception {
-		for (String table : List.of("attendance_record", "work_session", "employee_workplace", "refresh_token",
-				"app_user", "workplace", "organization")) {
+		for (String table : List.of("mark_review", "attendance_record", "work_session", "employee_workplace",
+				"refresh_token", "app_user", "workplace", "organization")) {
 			jdbc.update("delete from " + table);
 		}
 		jdbc.update("insert into organization (name) values ('Test')");

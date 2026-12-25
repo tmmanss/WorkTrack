@@ -43,6 +43,10 @@ public class WorkSession {
 
 	private Integer gracePeriodMinutes;
 
+	/** False after a rejected check-in without a confirmed start (ADR-19). */
+	@Column(nullable = false)
+	private boolean counted = true;
+
 	protected WorkSession() {
 	}
 
@@ -65,6 +69,23 @@ public class WorkSession {
 
 	void close(Instant endedAt) {
 		this.endedAt = endedAt;
+	}
+
+	/** Start of work confirmed by an administrator; the mark keeps its original time. */
+	void startFrom(Instant confirmedStart) {
+		this.startedAt = confirmedStart;
+	}
+
+	/** The time is not counted. An open session is closed, so the employee can check in again. */
+	void exclude(Instant now) {
+		this.counted = false;
+		if (endedAt == null) {
+			this.endedAt = now;
+		}
+	}
+
+	public boolean isCounted() {
+		return counted;
 	}
 
 	public Long getId() {
