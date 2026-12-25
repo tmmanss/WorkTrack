@@ -58,7 +58,7 @@ Details: `.claude/rules/git-workflow.md`.
 - No secrets in the repository; only `config/.env.example` with placeholders (NFR-04).
 
 ## Technical decisions
-- Decisions in `docs/05` (ADR-1 to ADR-16) are binding. Follow them; do not re-decide them in a new session.
+- Decisions in `docs/05` (ADR-1 to ADR-17) are binding. Follow them; do not re-decide them in a new session.
 - Routine technical choices not covered there (a library, a tool, a version, a config value): choose
   yourself, then record the choice as a new ADR in `docs/05` in the same change, so later sessions reuse it.
 - Product, scope, privacy and security-policy decisions: ask the student and propose an ADR task.

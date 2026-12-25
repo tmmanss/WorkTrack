@@ -138,8 +138,18 @@ the first administrator comes from the demo data (section 2).
 ```bash
 cd src/mobile
 flutter pub get
-flutter run                 # with a connected Android device or a running emulator
+flutter run                 # Android emulator, backend on this computer (port 8080)
 ```
+
+A phone connected by USB needs a forwarded port and another address:
+
+```bash
+adb reverse tcp:8080 tcp:8080
+flutter run --dart-define=API_BASE_URL=http://localhost:8080
+```
+
+Log in with an employee account, for example the demo employee (section 2). Plain HTTP works only in debug builds;
+a release build needs an HTTPS address.
 
 ### 5. Tests
 

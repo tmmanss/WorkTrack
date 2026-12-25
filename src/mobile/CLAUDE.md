@@ -1,6 +1,6 @@
 # Mobile app (Flutter, Android)
 
-Decisions: ADR-1, ADR-4, ADR-9, ADR-11 in `docs/05`. Prototype: `docs/prototype/mobile.html`, screenshots `m01`-`m12`.
+Decisions: ADR-1, ADR-4, ADR-9, ADR-11, ADR-17 in `docs/05`. Prototype: `docs/prototype/mobile.html`, screenshots `m01`-`m12`.
 
 ## Stack (fixed)
 Riverpod (no code generation at the start), dio, flutter_secure_storage, geolocator, go_router.
@@ -16,9 +16,11 @@ Fallback if Riverpod slows development: Provider (needs a superseding ADR).
 - No persistent offline queue (ADR-11): on GPS or network error show a clear message and keep a
   retry button on screen (FR-19); the server time at arrival is the registration time (FR-16).
 - Tokens in flutter_secure_storage; a dio interceptor refreshes the access token once on 401 (ADR-9).
+  Never start a second refresh in parallel: use `AuthRepository.refresh()` (ADR-17).
 - Check-in in at most 3 taps after login (NFR-10).
 
 ## Clean code
+- User-visible texts only in `presentation/strings.dart` (English).
 - Immutable models; JSON mapping only in `data/`.
 - `dart format` and `dart analyze` clean before a PR.
 - Config (base URL, FCM) from build-time environment; no keys in the repository (NFR-04).
