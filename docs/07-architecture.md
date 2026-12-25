@@ -21,6 +21,7 @@ Diagrams (editable sources in `diagrams/`, exports in `diagrams/exports/`):
 | ER diagram (schema v2) | [04-er-diagram.puml](/diagrams/04-er-diagram.puml) | ![](/diagrams/exports/04-er-diagram.png) |
 | Login, refresh, logout (sequence) | [05-auth-sequence.puml](/diagrams/05-auth-sequence.puml) | ![](/diagrams/exports/05-auth-sequence.png) |
 | Check-in and check-out (sequence) | [06-check-in-out-sequence.puml](/diagrams/06-check-in-out-sequence.puml) | ![](/diagrams/exports/06-check-in-out-sequence.png) |
+| Review of a mark (sequence) | [07-review-sequence.puml](/diagrams/07-review-sequence.puml) | ![](/diagrams/exports/07-review-sequence.png) |
 
 ## 2. Key architectural principles
 
@@ -52,11 +53,12 @@ the design choices are in ADR-12 and ADR-16 ([05-technology-comparison.md](05-te
 | `workplace` | Workplace with geofence (FR-06, FR-07) | Valid coordinates, positive radius |
 | `employee_workplace` | Assignment of employees to workplaces (FR-08) | One row per pair |
 | `work_schedule` | Working days, shift and break (FR-09) | End after start, break shorter than the shift |
-| `work_session` | Work interval (FR-12, FR-13) and the planned shift copied at check-in (FR-22, FR-23) | At most one open session per user (FR-17); shift plan complete or absent |
+| `work_session` | Work interval (FR-12, FR-13) and the planned shift copied at check-in (FR-22, FR-23) | At most one open session per user (FR-17); shift plan complete or absent; a session that is not counted is closed |
 | `attendance_record` | Check-in/out mark (FR-18) | Unique client request ID per user (FR-17); an accepted mark has a session (NFR-08) |
+| `mark_review` | Decision about a NEEDS_REVIEW mark (FR-20) | One decision per mark; a rejection has a comment |
 | `refresh_token` | Refresh tokens, hash only (ADR-9) | Unique hash |
 
-Planned entities, not in the schema yet: review decision for NEEDS_REVIEW marks (FR-20), PresenceCheck, AbsenceRequest.
+Planned entities, not in the schema yet: PresenceCheck, AbsenceRequest.
 Optional: RemoteSession, Task, Notification, ViolationRecord.
 Presence check results are stored separately from check-in/out marks (FR-35).
 

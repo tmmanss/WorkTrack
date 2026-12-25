@@ -1,7 +1,7 @@
 @startuml
 !pragma layout smetana
 skinparam dpi 150
-title WorkTrack - ER Diagram (schema v2, core scenario)
+title WorkTrack - ER Diagram (schema v3, core scenario)
 hide circle
 skinparam linetype ortho
 
@@ -69,6 +69,7 @@ entity "work_session" as work_session {
   shift_end : timestamptz
   break_minutes : integer
   grace_period_minutes : integer
+  * counted : boolean
   ..
   one open session per user
 }
@@ -89,6 +90,17 @@ entity "attendance_record" as attendance_record {
   * recorded_at : timestamptz
   ..
   unique (user_id, client_request_id)
+}
+
+entity "mark_review" as mark_review {
+  * id : bigint <<PK>>
+  --
+  * attendance_record_id : bigint <<FK, unique>>
+  * reviewer_id : bigint <<FK>>
+  * decision : APPROVED | REJECTED
+  comment : varchar
+  counted_from : timestamptz
+  * decided_at : timestamptz
 }
 
 entity "refresh_token" as refresh_token {
@@ -113,4 +125,6 @@ app_user ||--o{ attendance_record
 workplace ||--o{ attendance_record
 work_session |o--o{ attendance_record
 app_user ||--o{ refresh_token
+attendance_record ||--o| mark_review
+app_user ||--o{ mark_review
 @enduml

@@ -159,6 +159,7 @@ a low entry barrier and strict typing of API data with TypeScript. My experience
 | ADR-16 | Worked time | Break deducted beyond half of the shift, planned shift copied into the session | Break never or always deducted, calculation by the current schedule | FR-22, FR-23, FR-25, FR-26 |
 | ADR-17 | Mobile session and texts | One shared token refresh, session kept without a network, employees only, English texts in one file | Refresh per request, logout on any error, localization files now | FR-01, FR-05, FR-11, FR-19, NFR-04 |
 | ADR-18 | Check-in screen and location reading | One foreground reading per mark, precise location required, manual retry with the same request ID | Reading in advance, approximate location, saved queue | FR-12, FR-13, FR-17, FR-19, NFR-05, NFR-10 |
+| ADR-19 | Review of NEEDS_REVIEW marks | One final decision per mark; a rejected check-out keeps the time; a rejected check-in counts from a confirmed start or not at all | Session dropped after any rejection, session never changed | FR-20, FR-22, FR-23, FR-26 |
 
 ## 8. Risks of the chosen stack
 
@@ -166,7 +167,7 @@ Three different stacks for one developer (R6). Mitigation: backend and mobile ap
 one API contract (OpenAPI) shared by both clients. Decisions are reviewed if a stack blocks the MVP.
 ---
 
-## 9. Implementation-level decisions (ADR-6 to ADR-18)
+## 9. Implementation-level decisions (ADR-6 to ADR-19)
 
 These decisions fix tooling and libraries so that the implementation stays consistent between work
 sessions. Ratings use the same scale and method as section 1 (engineering judgement, not benchmarks).
@@ -442,3 +443,26 @@ without a network the refresh token stays valid on the server until it expires (
 **Trade-offs:** an unsent mark is kept only while the app is running; after a restart the employee presses the button again and the
 server state is shown first. The prototype text "Your check-in is saved" is replaced by "not confirmed yet", because nothing is saved
 on the phone. On phones with Google services the system can ask to turn on Location Accuracy; the app does not control this dialog.
+
+### ADR-19: Review of NEEDS_REVIEW marks
+
+**Status:** Accepted, 2026-12-25 (student's decision about the effect on worked time). Extends ADR-15 and ADR-16.
+**Context.** NEEDS_REVIEW marks already open and close sessions (ADR-15). An administrator approves or rejects them with a comment,
+the decision is saved with author and time (FR-20), and worked time stays correct for reports (FR-22, FR-23).
+
+| Question | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Approval | + Only the mark status changes | − Recalculate the session | The session is already counted |
+| Rejected check-out | + The time stays, the mark is shown as rejected | − Session not counted | Poor GPS at the end must not take away a worked day |
+| Rejected check-in, real start known | + The administrator enters `countedFrom`, the time and lateness count from it | − Session not counted | The employee did work, only later |
+| Rejected check-in, no start entered | + Session stays in the history, its time is not counted | ~ Session deleted | The history stays complete |
+| Rejected check-in of an open session, no start entered | + The session is closed, the employee can check in again | − Left open | Only one session can be open (FR-17) |
+| Limits of `countedFrom` | + Between the check-in and the end of the session (or now), same local day | − Any time | A decision cannot add time before the mark or in the future |
+| Storage | + Table `mark_review`, one row per mark; the mark keeps its original time and coordinates | ~ Columns in `attendance_record` | Decision data is separate from the measured data |
+| Second decision | + 409, a decision is final | ~ Changeable | Simple audit in the MVP |
+| Comment | + Required for a rejection, optional for an approval | ~ Always required | The employee loses something only after a rejection |
+
+**Decision:** the "Chosen" column (migration `V3`).
+**Trade-offs:** an employee can leave early and check out elsewhere with poor GPS: the time stays even after a rejection, but the
+rejected mark is visible in the history. A wrong decision cannot be undone in the MVP. A forgotten check-out has no mark to review;
+it is a separate task (WT-23).

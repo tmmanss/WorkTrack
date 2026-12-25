@@ -1,6 +1,6 @@
 # Backend (Java, Spring Boot)
 
-Decisions: ADR-2, ADR-3, ADR-4, ADR-6 to ADR-9, ADR-12 to ADR-16 in `docs/05`. Components: `docs/07`, `diagrams/03-components.puml`.
+Decisions: ADR-2, ADR-3, ADR-4, ADR-6 to ADR-9, ADR-12 to ADR-16, ADR-19 in `docs/05`. Components: `docs/07`, `diagrams/03-components.puml`.
 
 ## Stack (fixed)
 Maven + `mvnw`, Java 21 LTS, Spring Boot (version pinned in `pom.xml`), Spring Security, Spring Data JPA,
@@ -14,6 +14,7 @@ PostgreSQL, Flyway (SQL in `src/main/resources/db/migration`), springdoc-openapi
 - The server decides: distance on the WGS84 ellipsoid (ADR-15, no PostGIS in MVP), status ACCEPTED / REJECTED / NEEDS_REVIEW,
   server time (`timestamptz`), duplicates via client request ID (FR-14 to FR-17).
 - A mark and its work session are saved in one transaction (NFR-08).
+- A review decision is final and is the only change of a saved mark; only `counted` sessions count (ADR-19).
 - Auth (ADR-9): access JWT 15 min in `Authorization: Bearer`; refresh token 14 days, stored hashed,
   rotated on use, refused for deactivated users. Lifetimes come from configuration. BCrypt for passwords.
 - Admin endpoints live under `/api/admin/**`; all other endpoints need a token unless listed in `SecurityConfig`.
