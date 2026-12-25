@@ -35,6 +35,16 @@ public class WorkSession {
 	protected WorkSession() {
 	}
 
+	WorkSession(AppUser user, Workplace workplace, Instant startedAt) {
+		this.user = user;
+		this.workplace = workplace;
+		this.startedAt = startedAt;
+	}
+
+	void close(Instant endedAt) {
+		this.endedAt = endedAt;
+	}
+
 	public Long getId() {
 		return id;
 	}

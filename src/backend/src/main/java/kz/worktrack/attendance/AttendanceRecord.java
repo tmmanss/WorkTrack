@@ -62,6 +62,22 @@ public class AttendanceRecord {
 	protected AttendanceRecord() {
 	}
 
+	AttendanceRecord(AppUser user, Workplace workplace, WorkSession workSession, UUID clientRequestId, MarkType type,
+			MarkStatus status, double latitude, double longitude, double accuracyMeters, double distanceMeters,
+			Instant recordedAt) {
+		this.user = user;
+		this.workplace = workplace;
+		this.workSession = workSession;
+		this.clientRequestId = clientRequestId;
+		this.type = type;
+		this.status = status;
+		this.latitude = latitude;
+		this.longitude = longitude;
+		this.accuracyMeters = accuracyMeters;
+		this.distanceMeters = distanceMeters;
+		this.recordedAt = recordedAt;
+	}
+
 	public Long getId() {
 		return id;
 	}

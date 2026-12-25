@@ -98,7 +98,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler
 	ProblemDetail handleAccessDenied(AccessDeniedException ex) {
-		return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Not allowed for this role");
+		return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Access is denied");
 	}
 
 	@ExceptionHandler
