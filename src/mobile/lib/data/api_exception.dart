@@ -10,6 +10,12 @@ enum ApiErrorKind {
   /// The account is not an employee account.
   notEmployee,
 
+  /// The request contradicts the state on the server; [ApiException.message] tells the reason.
+  conflict,
+
+  /// The account may not do this, for example because it was deactivated.
+  forbidden,
+
   /// No answer from the server: no network, wrong address or timeout.
   unreachable,
 
@@ -18,7 +24,7 @@ enum ApiErrorKind {
 }
 
 class ApiException implements Exception {
-  const ApiException(this.kind);
+  const ApiException(this.kind, [this.message]);
 
   /// Maps a failed request that has no special meaning for the caller.
   factory ApiException.from(DioException error) {
@@ -26,12 +32,23 @@ class ApiException implements Exception {
     if (cause is ApiException) {
       return cause;
     }
-    return ApiException(
-      error.response == null ? ApiErrorKind.unreachable : ApiErrorKind.server,
-    );
+    final response = error.response;
+    return switch (response?.statusCode) {
+      null => const ApiException(ApiErrorKind.unreachable),
+      403 => const ApiException(ApiErrorKind.forbidden),
+      409 => ApiException(ApiErrorKind.conflict, _detail(response!.data)),
+      _ => const ApiException(ApiErrorKind.server),
+    };
   }
 
+  /// Reason from the problem details of the server (RFC 9457).
+  static String? _detail(Object? body) => switch (body) {
+    {'detail': final String detail} => detail,
+    _ => null,
+  };
+
   final ApiErrorKind kind;
+  final String? message;
 
   @override
   String toString() => 'ApiException(${kind.name})';

@@ -151,6 +151,13 @@ flutter run --dart-define=API_BASE_URL=http://localhost:8080
 Log in with an employee account, for example the demo employee (section 2). Plain HTTP works only in debug builds;
 a release build needs an HTTPS address.
 
+Check-in works only inside the work zone of an assigned workplace. The demo office is an arbitrary point in Astana, so set the
+emulator position before pressing the button (longitude first), or change the workplace coordinates in the admin API:
+
+```bash
+adb emu geo fix 71.4180 51.0900
+```
+
 ### 5. Tests
 
 ```bash

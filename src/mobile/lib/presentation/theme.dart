@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../data/attendance_models.dart';
+
 /// Colours and shapes of the prototype (docs/prototype/mobile.html).
 abstract final class AppTheme {
   static const _primary = Color(0xFF2457D6);
@@ -46,4 +48,37 @@ abstract final class AppTheme {
       ),
     );
   }
+}
+
+/// Icon and colours of a mark status or a problem.
+class StatusLook {
+  const StatusLook._(this.icon, this.color, this.background);
+
+  factory StatusLook.of(MarkStatus status) => switch (status) {
+    MarkStatus.accepted => const StatusLook._(
+      Icons.check,
+      Color(0xFF15803D),
+      Color(0xFFE7F6EC),
+    ),
+    MarkStatus.needsReview => const StatusLook._(
+      Icons.warning_amber,
+      Color(0xFFB45309),
+      Color(0xFFFEF3C7),
+    ),
+    MarkStatus.rejected => const StatusLook._(
+      Icons.close,
+      Color(0xFFDC2626),
+      Color(0xFFFDECEC),
+    ),
+  };
+
+  factory StatusLook.problem([IconData? icon]) => StatusLook._(
+    icon ?? Icons.cloud_off_outlined,
+    const Color(0xFF64748B),
+    const Color(0xFFEEF1F5),
+  );
+
+  final IconData icon;
+  final Color color;
+  final Color background;
 }

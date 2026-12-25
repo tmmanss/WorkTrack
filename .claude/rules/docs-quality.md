@@ -27,7 +27,7 @@ Columns: `| ID | Requirement | Priority | Acceptance criterion | Evidence |`
   in the same PR.
 
 ## ADR style
-- All ADRs live in `docs/05-technology-comparison.md`; numbering continues (next: ADR-18).
+- All ADRs live in `docs/05-technology-comparison.md`; numbering continues (next: ADR-19).
   Each new ADR also gets a row in the summary table (section 7).
 - Structure: Status (Proposed / Accepted / Superseded by ADR-N) with date, Context (with FR/NFR IDs),
   Options (at least 2, table with + / ~ / −), Decision, Rationale, Trade-offs.
