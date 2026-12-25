@@ -1,6 +1,8 @@
 package kz.worktrack.auth;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.persistence.Column;
@@ -56,9 +58,43 @@ public class AppUser {
 	@ManyToMany
 	@JoinTable(name = "employee_workplace", joinColumns = @JoinColumn(name = "user_id"),
 			inverseJoinColumns = @JoinColumn(name = "workplace_id"))
-	private Set<Workplace> workplaces;
+	private Set<Workplace> workplaces = new HashSet<>();
 
 	protected AppUser() {
+	}
+
+	static AppUser employee(Organization organization, String email, String fullName, String passwordHash,
+			Instant createdAt) {
+		AppUser user = new AppUser();
+		user.organization = organization;
+		user.role = Role.EMPLOYEE;
+		user.active = true;
+		user.passwordHash = passwordHash;
+		user.createdAt = createdAt;
+		user.update(email, fullName);
+		return user;
+	}
+
+	void update(String email, String fullName) {
+		this.email = email;
+		this.fullName = fullName;
+	}
+
+	void setActive(boolean active) {
+		this.active = active;
+	}
+
+	void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
+	}
+
+	void setWorkSchedule(WorkSchedule workSchedule) {
+		this.workSchedule = workSchedule;
+	}
+
+	void setWorkplaces(Collection<Workplace> workplaces) {
+		this.workplaces.retainAll(workplaces);
+		this.workplaces.addAll(workplaces);
 	}
 
 	public Long getId() {

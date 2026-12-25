@@ -30,6 +30,12 @@ worktrack:
 server:
   port: ${SERVER_PORT:8080}
 
+springdoc: # Swagger UI at /swagger-ui.html, off unless enabled (ADR-14)
+  api-docs:
+    enabled: ${OPENAPI_ENABLED:false}
+  swagger-ui:
+    enabled: ${OPENAPI_ENABLED:false}
+
 management:
   endpoints:
     web:

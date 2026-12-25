@@ -1,5 +1,6 @@
 package kz.worktrack.auth;
 
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
@@ -17,5 +18,17 @@ interface AppUserRepository extends JpaRepository<AppUser, Long> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select u from AppUser u where u.id = :id")
 	Optional<AppUser> findByIdForUpdate(Long id);
+
+	@Query("""
+			select distinct u from AppUser u left join fetch u.workSchedule left join fetch u.workplaces
+			where u.organization.id = :organizationId and u.role = EMPLOYEE order by u.fullName, u.id""")
+	List<AppUser> findEmployees(Long organizationId);
+
+	@Query("select u from AppUser u where u.id = :id and u.organization.id = :organizationId and u.role = EMPLOYEE")
+	Optional<AppUser> findEmployee(Long id, Long organizationId);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select u from AppUser u where u.id = :id and u.organization.id = :organizationId and u.role = EMPLOYEE")
+	Optional<AppUser> findEmployeeForUpdate(Long id, Long organizationId);
 
 }
